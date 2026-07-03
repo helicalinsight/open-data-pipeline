@@ -110,7 +110,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               className="chat-section__default-view--image-section"
               alignItem="center"
             >
-              <div>{isDmsRouteVar ? "D" : "A"}</div>
+              <div>{isDmsRouteVar ? "D" : "O"}</div>
               <div>
                 {isDmsRouteVar
                   ? "Data. Load data from variety of sources to your choice of destination"
@@ -122,7 +122,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               alignItem="center"
               className="chat-section__default-view--image-section"
             >
-              <div>{isDmsRouteVar ? "M" : "O"}</div>
+              <div>{isDmsRouteVar ? "M" : "D"}</div>
               <div>
                 {isDmsRouteVar
                   ? "Migration. Choose migration modes whether you want to replace data,merge data or execute custom commands."
@@ -134,7 +134,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               alignItem="center"
               className="chat-section__default-view--image-section"
             >
-              <div>{isDmsRouteVar ? "S" : "D"}</div>
+              <div>{isDmsRouteVar ? "S" : "P"}</div>
               <div>
                 {isDmsRouteVar
                   ? "Service. Manage multiple schedules to migrate your data."

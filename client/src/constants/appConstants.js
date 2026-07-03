@@ -1,6 +1,8 @@
 export const CLIENT_ID = process.env?.REACT_APP_CLIENT_ID;
 
-export const imagePath = "static/react/images";
+// dev server serves public/ from site rott flask serves build output from /static/react/.
+export const imagePath =
+  process.env.NODE_ENV === "development" ? "/" : "static/react/images/";
 
 export const appSuggestionsData = [
   {

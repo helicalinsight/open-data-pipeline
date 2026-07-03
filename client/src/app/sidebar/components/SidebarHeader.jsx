@@ -147,7 +147,7 @@ function SidebarHeader({ isSidebarCollapsed }) {
           Open Data Pipeline
           <sup>
             <img
-              src={`${imagePath}/favicon.svg`}
+              src={`${imagePath}favicon.svg`}
               style={{ height: "25px" }}
               alt="logo"
             />

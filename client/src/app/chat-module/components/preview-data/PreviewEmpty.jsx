@@ -10,7 +10,7 @@ const PreviewEmpty = () => {
       className="preview-empty-container items-center flexColumn"
       data-testid="preview-empty-container"
     >
-      <img src={`${imagePath}/no-data.png`} alt="empty" data-testid="empty-image" />
+      <img src={`${imagePath}no-data.png`} alt="empty" data-testid="empty-image" />
       <h2 className="no-data-heading">No Files Yet!</h2>
       <span>It seems you haven't added any files yet.</span>
       <span>
