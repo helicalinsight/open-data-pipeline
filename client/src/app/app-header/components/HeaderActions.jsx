@@ -791,7 +791,7 @@ const HeaderActions = (props) => {
         title={
           editorMode === "yaml"
             ? "YAML Editor"
-            : "Ask On Data Code Editor (ACE)"
+            : "Open Data Pipeline Code Editor (ACE)"
         }
       />
       <ExecuteModal open={open} setOpen={setOpen} />

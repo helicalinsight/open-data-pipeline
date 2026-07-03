@@ -33,7 +33,7 @@ const mockbotProps = {
     message_id: "3fd4b288-39fd-40c5-814b-45610013aeaa",
     isUser: false,
     time: "11:52 AM",
-    text: "Welcome to Ask On Data. The most Advanced Data Engineering AI Tool! We're thrilled to have you here. How can we assist you today?",
+    text: "Welcome to Open Data Pipeline. The most Advanced Data Engineering AI Tool! We're thrilled to have you here. How can we assist you today?",
     typing: false,
   },
 };
@@ -132,7 +132,7 @@ describe("Download File component", () => {
     fireEvent.click(copyButton);
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-        "Welcome to Ask On Data. The most Advanced Data Engineering AI Tool! We're thrilled to have you here. How can we assist you today?"
+        "Welcome to Open Data Pipeline. The most Advanced Data Engineering AI Tool! We're thrilled to have you here. How can we assist you today?"
       );
       expect(screen.getByText("Copied!")).toBeInTheDocument();
     });

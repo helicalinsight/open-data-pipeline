@@ -116,8 +116,8 @@
   left: 40px;
 }
 
-.askondata-text {
-  font-size: 40px;
+.opendatapipeline-text {
+  font-size: 37px;
   font-style: normal;
   font-weight: 400;
   color: $whiteColor;
@@ -130,7 +130,7 @@
   align-items: center;
 }
 
-.aod-logo {
+.odp-logo {
   height: 40px;
 }
 
@@ -295,7 +295,7 @@
   }
 }
 @media screen and (max-width: 720px) {
-  .askondata-text {
+  .opendatapipeline-text {
     display: none; 
   }
   .logo {
@@ -307,7 +307,7 @@
   }
 }
 @media screen and (max-width: 1020px) {
-  .askondata-text {
+  .opendatapipeline-text {
     display: none;
   }
   .logo {

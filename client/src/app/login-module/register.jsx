@@ -67,11 +67,11 @@ const RegisterPage = () => {
       {contextHolder}
       <div className="login-main-container">
         <div className="top-left-text">
-          <h1 className="askondata-text">Ask On Data</h1>
+          <h1 className="opendatapipeline-text">Open Data Pipeline</h1>
           <sup>
             <img
               src={`${imagePath}/favicon.svg`}
-              className="aod-logo"
+              className="odp-logo"
               alt="logo"
             />
           </sup>

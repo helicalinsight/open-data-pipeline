@@ -52,7 +52,7 @@ describe("LoginPage component", () => {
 
   it("should show login page contents and login button without error", () => {
     renderComponent(store);
-    expect(screen.getByText("Ask On Data"));
+    expect(screen.getByText("Open Data Pipeline"));
   });
 
   it("should trigger Google login on button click", async () => {

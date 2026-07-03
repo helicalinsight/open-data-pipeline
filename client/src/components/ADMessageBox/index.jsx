@@ -273,7 +273,7 @@ function ADMessageBox({ handleMessageSent, botStatus, columns, loadedFiles }) {
           }`}
         >
           <Editor
-            id="askondata"
+            id="opendatapipeline"
             data-testid="ad-editor"
             height={`${ediotorHeight}px`}
             value={editorValue}

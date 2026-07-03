@@ -242,10 +242,10 @@ function Sidebar() {
         data-testid="sider-component"
       >
         <div className="dFlex h-100 flexColumn">
-          <div style={{ height: "93%" }} className="overflowHidden">
-            <SidebarHeader isSidebarCollapsed={isSidebarCollapsed} />
-            {getSidebarContent()}
-          </div>
+        <div style={{ height: "93%" }} className="overflowHidden">
+          <SidebarHeader isSidebarCollapsed={isSidebarCollapsed} />
+          {getSidebarContent()}
+        </div>
           <SideBarFooter user={user} isSidebarCollapsed={isSidebarCollapsed} />
         </div>
       </Sider>

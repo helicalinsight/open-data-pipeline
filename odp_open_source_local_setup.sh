@@ -116,12 +116,36 @@ fi
 echo_info "Assembling the environment at ${SETUP_PATH}..."
 mkdir -p "$SETUP_PATH"
 
+# Clean up local Python cache files to prevent permission errors on reruns
+echo_info "Cleaning up Python cache files..."
+find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+find . -type f -name "*.pyc" -delete 2>/dev/null || true
+
+# Check if any cache files remain that require elevated permissions to remove
+if [ -n "$(find . -type d -name "__pycache__" -print -quit 2>/dev/null)" ] || \
+   [ -n "$(find . -type f -name "*.pyc" -print -quit 2>/dev/null)" ]; then
+    echo_info "Some cache files require elevated permissions to remove. Prompting for sudo..."
+    sudo find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    sudo find . -type f -name "*.pyc" -delete 2>/dev/null || true
+fi
+
 # Copy shared dependencies to base folder
 echo_info "Copying shared dependencies..."
 mkdir -p "$DEPLOY_BASE/odp_code_context" "$DEPLOY_BASE/audit_tracker" "$DEPLOY_BASE/core"
 cp -r odp_code_context/. "$DEPLOY_BASE/odp_code_context/"
 cp -r audit_tracker/. "$DEPLOY_BASE/audit_tracker/"
 cp -r core/. "$DEPLOY_BASE/core/"
+
+# Fix permissions in target directories before overwriting
+if [ -d "$SETUP_PATH" ]; then
+    echo_info "Fixing permissions in deployment directory before copying..."
+    for dir in opendatapipeline_src opendatapipeline airflow spark_server_app dlt_server_app hadoop_local inbuilt_modules; do
+        if [ -d "$SETUP_PATH/$dir" ]; then
+            sudo chown -R $(id -un):$(id -gn) "$SETUP_PATH/$dir" 2>/dev/null || true
+            sudo chmod -R u+w "$SETUP_PATH/$dir" 2>/dev/null || true
+        fi
+    done
+fi
 
 # Copy application components to setup path
 echo_info "Copying application components..."

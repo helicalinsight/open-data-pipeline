@@ -96,13 +96,13 @@ function ChatWindow({ showPreview }) {
   useEffect(() => {
     const apiData = {
       name: "bot",
-      isFetching: botStatus === "Ask On Data is typing" ? true : false,
+      isFetching: botStatus === "Open Data Pipeline is typing" ? true : false,
     };
     dispatch(setAPICallStatus({ chat_id: chatId, apiData }));
   }, [botStatus]);
 
   const handleSendMessage = async (data) => {
-    setBotStatus("Ask On Data is typing");
+    setBotStatus("Open Data Pipeline is typing");
     dispatch(
       addNewMessageAction({
         chatId,
