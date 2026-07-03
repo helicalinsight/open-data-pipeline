@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <title>Ask On Data API Documentation</title>
+    <title>Open Data Pipeline API Documentation</title>
     <link rel="icon" type="image/svg+xml" href="/static/react/images/favicon.svg">
     <link rel="shortcut icon" href="/static/react/images/favicon.svg">
 
@@ -245,254 +245,254 @@
     </script>
 
     <script>
-    (function () {
-    const container = document.getElementById('swagger-ui');
+        (function () {
+            const container = document.getElementById('swagger-ui');
 
-    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    const isHeader = (el) =>
-        !!el && (
-        el.classList.contains('opblock-section-header') ||
-        el.classList.contains('responses-header') ||
-        el.classList.contains('responses-title') ||
-        el.tagName === 'H4' || el.tagName === 'H5'
-        );
+            const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const isHeader = (el) =>
+                !!el && (
+                    el.classList.contains('opblock-section-header') ||
+                    el.classList.contains('responses-header') ||
+                    el.classList.contains('responses-title') ||
+                    el.tagName === 'H4' || el.tagName === 'H5'
+                );
 
-    function nextMatch(el, selector) {
-        let n = el && el.nextElementSibling;
-        while (n && !n.matches(selector)) n = n.nextElementSibling;
-        return n;
-    }
-
-    function hideStaticResponses(op) {
-        const wrapper = op.querySelector('.responses-wrapper');
-        if (!wrapper) return;
-
-        const liveTable = wrapper.querySelector('.responses-table.live-responses-table');
-
-        //Hide all STATIC response tables
-        wrapper.querySelectorAll('.responses-table').forEach(tbl => {
-        if (!tbl.classList.contains('live-responses-table')) {
-            tbl.style.display = 'none';
-
-            // Hide any controls/content-type tied to this static table
-            let prev = tbl.previousElementSibling;
-            if (prev && (prev.classList.contains('response-controls') || prev.classList.contains('content-type'))) {
-            prev.style.display = 'none';
-            // Hide header immediately above those controls if it's the generic "Responses"
-            let h = prev.previousElementSibling;
-            if (isHeader(h) && norm(h.textContent) === 'responses') h.style.display = 'none';
+            function nextMatch(el, selector) {
+                let n = el && el.nextElementSibling;
+                while (n && !n.matches(selector)) n = n.nextElementSibling;
+                return n;
             }
 
-            // Also hide a header directly above the static table if it's the generic "Responses"
-            let headerUp = tbl.previousElementSibling;
-            while (headerUp && !isHeader(headerUp)) headerUp = headerUp.previousElementSibling;
-            if (isHeader(headerUp) && norm(headerUp.textContent) === 'responses') headerUp.style.display = 'none';
-        }
-        });
+            function hideStaticResponses(op) {
+                const wrapper = op.querySelector('.responses-wrapper');
+                if (!wrapper) return;
 
-        //  Hide any stray bottom "Responses" headers that remain (those that come AFTER the live table)
-        if (liveTable) {
-        wrapper.querySelectorAll('.opblock-section-header, .responses-header, .responses-title, h4, h5')
-            .forEach(h => {
-            const txt = norm(h.textContent);
-            if (txt === 'responses') {
-                // If this header is positioned AFTER the live table, hide it
-                const pos = h.compareDocumentPosition(liveTable);
-                const headerIsAfterLive = !!(pos & Node.DOCUMENT_POSITION_PRECEDING);
-                if (headerIsAfterLive) h.style.display = 'none';
+                const liveTable = wrapper.querySelector('.responses-table.live-responses-table');
+
+                //Hide all STATIC response tables
+                wrapper.querySelectorAll('.responses-table').forEach(tbl => {
+                    if (!tbl.classList.contains('live-responses-table')) {
+                        tbl.style.display = 'none';
+
+                        // Hide any controls/content-type tied to this static table
+                        let prev = tbl.previousElementSibling;
+                        if (prev && (prev.classList.contains('response-controls') || prev.classList.contains('content-type'))) {
+                            prev.style.display = 'none';
+                            // Hide header immediately above those controls if it's the generic "Responses"
+                            let h = prev.previousElementSibling;
+                            if (isHeader(h) && norm(h.textContent) === 'responses') h.style.display = 'none';
+                        }
+
+                        // Also hide a header directly above the static table if it's the generic "Responses"
+                        let headerUp = tbl.previousElementSibling;
+                        while (headerUp && !isHeader(headerUp)) headerUp = headerUp.previousElementSibling;
+                        if (isHeader(headerUp) && norm(headerUp.textContent) === 'responses') headerUp.style.display = 'none';
+                    }
+                });
+
+                //  Hide any stray bottom "Responses" headers that remain (those that come AFTER the live table)
+                if (liveTable) {
+                    wrapper.querySelectorAll('.opblock-section-header, .responses-header, .responses-title, h4, h5')
+                        .forEach(h => {
+                            const txt = norm(h.textContent);
+                            if (txt === 'responses') {
+                                // If this header is positioned AFTER the live table, hide it
+                                const pos = h.compareDocumentPosition(liveTable);
+                                const headerIsAfterLive = !!(pos & Node.DOCUMENT_POSITION_PRECEDING);
+                                if (headerIsAfterLive) h.style.display = 'none';
+                            }
+                        });
+
+                    //  Ensure the live "Server response" header stays visible (some themes collapse it)
+                    // Walk backwards a few siblings from the live table to find its header and re-show it if needed.
+                    let hdr = liveTable.previousElementSibling, hops = 6;
+                    while (hdr && hops-- > 0 && !isHeader(hdr)) hdr = hdr.previousElementSibling;
+                    if (isHeader(hdr) && /server\s*response/i.test(hdr.textContent)) hdr.style.display = '';
+                }
+
+                //  Hide any response-controls/content-type NOT tied to the live table
+                wrapper.querySelectorAll('.response-controls, .content-type').forEach(ctrl => {
+                    const nextTbl = nextMatch(ctrl, '.responses-table');
+                    if (!nextTbl || !nextTbl.classList.contains('live-responses-table')) ctrl.style.display = 'none';
+                });
             }
-            });
 
-        //  Ensure the live "Server response" header stays visible (some themes collapse it)
-        // Walk backwards a few siblings from the live table to find its header and re-show it if needed.
-        let hdr = liveTable.previousElementSibling, hops = 6;
-        while (hdr && hops-- > 0 && !isHeader(hdr)) hdr = hdr.previousElementSibling;
-        if (isHeader(hdr) && /server\s*response/i.test(hdr.textContent)) hdr.style.display = '';
-        }
+            function runAll() {
+                document.querySelectorAll('.opblock').forEach(hideStaticResponses);
+            }
 
-        //  Hide any response-controls/content-type NOT tied to the live table
-        wrapper.querySelectorAll('.response-controls, .content-type').forEach(ctrl => {
-        const nextTbl = nextMatch(ctrl, '.responses-table');
-        if (!nextTbl || !nextTbl.classList.contains('live-responses-table')) ctrl.style.display = 'none';
-        });
-    }
-
-    function runAll() {
-        document.querySelectorAll('.opblock').forEach(hideStaticResponses);
-    }
-
-    const mo = new MutationObserver(runAll);
-    mo.observe(container, { childList: true, subtree: true });
-    setTimeout(runAll, 120);
-    setTimeout(runAll, 400);
-    setTimeout(runAll, 1200);
-    })();
+            const mo = new MutationObserver(runAll);
+            mo.observe(container, { childList: true, subtree: true });
+            setTimeout(runAll, 120);
+            setTimeout(runAll, 400);
+            setTimeout(runAll, 1200);
+        })();
     </script>
 
 
     <script>
-    /**
-     * ENV-based endpoint hider for Swagger UI (safe with collapsed tags)
-     * - PROD: hide /login and /register (and /api/v1 variants)
-     * - DEV/TEST: hide /googleauth/login (and /api/v1 variant)
-     * - Uses <body data-app-env="prod|dev|test"> or window.APP_ENV
-     * - Only hides a tag section if ALL its ops were hidden by ENV (won't vanish on collapse)
-     */
-    (function () {
-    const container = document.getElementById('swagger-ui');
+        /**
+         * ENV-based endpoint hider for Swagger UI (safe with collapsed tags)
+         * - PROD: hide /login and /register (and /api/v1 variants)
+         * - DEV/TEST: hide /googleauth/login (and /api/v1 variant)
+         * - Uses <body data-app-env="prod|dev|test"> or window.APP_ENV
+         * - Only hides a tag section if ALL its ops were hidden by ENV (won't vanish on collapse)
+         */
+        (function () {
+            const container = document.getElementById('swagger-ui');
 
-    // Resolve environment
-    const ENV_FROM_BODY = document.body?.dataset?.appEnv;
-    const ENV = (ENV_FROM_BODY || window.APP_ENV || 'dev').toLowerCase();
+            // Resolve environment
+            const ENV_FROM_BODY = document.body?.dataset?.appEnv;
+            const ENV = (ENV_FROM_BODY || window.APP_ENV || 'dev').toLowerCase();
 
-    // Exact path regexes (allow optional /api/v1/ prefix)
-    const reLogin           = /^\/(?:api\/v1\/)?login(?:\b|$)/i;
-    const reRegister        = /^\/(?:api\/v1\/)?register(?:\b|$)/i;
-    const reGoogleAuthLogin = /^\/(?:api\/v1\/)?googleauth\/login(?:\b|$)/i;
+            // Exact path regexes (allow optional /api/v1/ prefix)
+            const reLogin = /^\/(?:api\/v1\/)?login(?:\b|$)/i;
+            const reRegister = /^\/(?:api\/v1\/)?register(?:\b|$)/i;
+            const reGoogleAuthLogin = /^\/(?:api\/v1\/)?googleauth\/login(?:\b|$)/i;
 
-    // Which to hide per env
-    const HIDE_PREDICATE = {
-        prod: (m, p) => m === 'post' && (reLogin.test(p) || reRegister.test(p)),
-        dev:  (m, p) => m === 'post' &&  reGoogleAuthLogin.test(p),
-        test: (m, p) => m === 'post' &&  reGoogleAuthLogin.test(p),
-    }[ENV] || (() => false);
+            // Which to hide per env
+            const HIDE_PREDICATE = {
+                prod: (m, p) => m === 'post' && (reLogin.test(p) || reRegister.test(p)),
+                dev: (m, p) => m === 'post' && reGoogleAuthLogin.test(p),
+                test: (m, p) => m === 'post' && reGoogleAuthLogin.test(p),
+            }[ENV] || (() => false);
 
-    // Remove zero-width characters & normalize spaces
-    function normalizePath(raw) {
-        if (!raw) return '';
-        return raw
-        .normalize('NFKC')
-        .replace(/[\u200B-\u200D\uFEFF\u2060\u00A0]/g, '') // invisible chars
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
+            // Remove zero-width characters & normalize spaces
+            function normalizePath(raw) {
+                if (!raw) return '';
+                return raw
+                    .normalize('NFKC')
+                    .replace(/[\u200B-\u200D\uFEFF\u2060\u00A0]/g, '') // invisible chars
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
 
-    // Extract the displayed path
-    function extractPath(op) {
-        const pathEl = op.querySelector('.opblock-summary-path');
-        if (!pathEl) return '';
-        const a = pathEl.querySelector('a');
-        const raw = (a && (a.textContent || a.innerText)) || (pathEl.textContent || pathEl.innerText) || '';
-        const norm = normalizePath(raw);
-        return { raw, norm };
-    }
+            // Extract the displayed path
+            function extractPath(op) {
+                const pathEl = op.querySelector('.opblock-summary-path');
+                if (!pathEl) return '';
+                const a = pathEl.querySelector('a');
+                const raw = (a && (a.textContent || a.innerText)) || (pathEl.textContent || pathEl.innerText) || '';
+                const norm = normalizePath(raw);
+                return { raw, norm };
+            }
 
-    function markVisibility(op, hidden) {
-        if (hidden) {
-        op.style.display = 'none';
-        op.dataset.hiddenByEnv = '1';   // mark as filtered by env
-        } else {
-        op.style.removeProperty('display');
-        delete op.dataset.hiddenByEnv;  // NOT filtered by env
-        }
-    }
+            function markVisibility(op, hidden) {
+                if (hidden) {
+                    op.style.display = 'none';
+                    op.dataset.hiddenByEnv = '1';   // mark as filtered by env
+                } else {
+                    op.style.removeProperty('display');
+                    delete op.dataset.hiddenByEnv;  // NOT filtered by env
+                }
+            }
 
-    function hideOps() {
-        const blocks = document.querySelectorAll('.opblock');
-        blocks.forEach(op => {
-        const methodEl = op.querySelector('.opblock-summary-method');
-        if (!methodEl) return;
-        const method = (methodEl.textContent || '').trim().toLowerCase();
-        const { norm } = extractPath(op);
-        const shouldHide = HIDE_PREDICATE(method, norm);
-        markVisibility(op, shouldHide);
-        });
+            function hideOps() {
+                const blocks = document.querySelectorAll('.opblock');
+                blocks.forEach(op => {
+                    const methodEl = op.querySelector('.opblock-summary-method');
+                    if (!methodEl) return;
+                    const method = (methodEl.textContent || '').trim().toLowerCase();
+                    const { norm } = extractPath(op);
+                    const shouldHide = HIDE_PREDICATE(method, norm);
+                    markVisibility(op, shouldHide);
+                });
 
-        // Hide a tag section ONLY if every op inside it is hidden-by-env.
-        document.querySelectorAll('.opblock-tag-section').forEach(tag => {
-        const ops = Array.from(tag.querySelectorAll('.opblock'));
-        if (!ops.length) {
-            // If Swagger hasn't rendered children yet, keep the tag visible.
-            tag.style.removeProperty('display');
-            return;
-        }
-        const allHiddenByEnv = ops.every(op => op.dataset.hiddenByEnv === '1');
-        if (allHiddenByEnv) {
-            tag.style.display = 'none';
-        } else {
-            tag.style.removeProperty('display');
-        }
-        });
-    }
+                // Hide a tag section ONLY if every op inside it is hidden-by-env.
+                document.querySelectorAll('.opblock-tag-section').forEach(tag => {
+                    const ops = Array.from(tag.querySelectorAll('.opblock'));
+                    if (!ops.length) {
+                        // If Swagger hasn't rendered children yet, keep the tag visible.
+                        tag.style.removeProperty('display');
+                        return;
+                    }
+                    const allHiddenByEnv = ops.every(op => op.dataset.hiddenByEnv === '1');
+                    if (allHiddenByEnv) {
+                        tag.style.display = 'none';
+                    } else {
+                        tag.style.removeProperty('display');
+                    }
+                });
+            }
 
-    // Re-run on re-renders
-    const mo = new MutationObserver(hideOps);
-    if (container) mo.observe(container, { childList: true, subtree: true });
+            // Re-run on re-renders
+            const mo = new MutationObserver(hideOps);
+            if (container) mo.observe(container, { childList: true, subtree: true });
 
-    setTimeout(hideOps, 100);
-    setTimeout(hideOps, 400);
-    setTimeout(hideOps, 1200);
-    })();
+            setTimeout(hideOps, 100);
+            setTimeout(hideOps, 400);
+            setTimeout(hideOps, 1200);
+        })();
     </script>
 
 
     <!-- JSON-only guard for POST /upload_config -->
     <script>
-    (function () {
-      const container = document.getElementById('swagger-ui');
+        (function () {
+            const container = document.getElementById('swagger-ui');
 
-      function enforceJsonForUploadConfig() {
-        // Look through all rendered operations
-        document.querySelectorAll('.opblock').forEach(op => {
-          const methodEl = op.querySelector('.opblock-summary-method');
-          const pathEl   = op.querySelector('.opblock-summary-path');
-          if (!methodEl || !pathEl) return;
+            function enforceJsonForUploadConfig() {
+                // Look through all rendered operations
+                document.querySelectorAll('.opblock').forEach(op => {
+                    const methodEl = op.querySelector('.opblock-summary-method');
+                    const pathEl = op.querySelector('.opblock-summary-path');
+                    if (!methodEl || !pathEl) return;
 
-          const method = methodEl.textContent.trim().toLowerCase();
-          const path   = (pathEl.textContent || '').trim();
+                    const method = methodEl.textContent.trim().toLowerCase();
+                    const path = (pathEl.textContent || '').trim();
 
-          // Only apply to POST /upload_config (also handles /api/v1/upload_config)
-          if (method !== 'post') return;
-          if (!(path === '/upload_config' || path.endsWith('/upload_config'))) return;
+                    // Only apply to POST /upload_config (also handles /api/v1/upload_config)
+                    if (method !== 'post') return;
+                    if (!(path === '/upload_config' || path.endsWith('/upload_config'))) return;
 
-          // Find the file chooser(s) and restrict to JSON
-          op.querySelectorAll('input[type="file"]').forEach(input => {
-            input.setAttribute('accept', 'application/json,.json'); // browser filter
+                    // Find the file chooser(s) and restrict to JSON
+                    op.querySelectorAll('input[type="file"]').forEach(input => {
+                        input.setAttribute('accept', 'application/json,.json'); // browser filter
 
-            // Avoid double-binding
-            if (input.dataset.jsonGuardAttached) return;
-            input.dataset.jsonGuardAttached = '1';
+                        // Avoid double-binding
+                        if (input.dataset.jsonGuardAttached) return;
+                        input.dataset.jsonGuardAttached = '1';
 
-            input.addEventListener('change', () => {
-              const f = input.files && input.files[0];
-              if (!f) return;
+                        input.addEventListener('change', () => {
+                            const f = input.files && input.files[0];
+                            if (!f) return;
 
-              const nameOk = /\.json$/i.test(f.name || '');
-              const typeOk = (f.type || '').toLowerCase().includes('json');
+                            const nameOk = /\.json$/i.test(f.name || '');
+                            const typeOk = (f.type || '').toLowerCase().includes('json');
 
-              if (!nameOk && !typeOk) {
-                input.value = '';
+                            if (!nameOk && !typeOk) {
+                                input.value = '';
 
 
-                const host = input.closest('.parameters') || input.closest('.parameters-container') || op;
-                let msg = host.querySelector('.json-only-warning');
-                if (!msg) {
-                  msg = document.createElement('div');
-                  msg.className = 'json-only-warning';
-                  msg.textContent = 'Only JSON credentials are accepted for this endpoint. Please upload a .json file.';
-                  msg.style.color = '#a61a1a';
-                  msg.style.fontWeight = '600';
-                  msg.style.marginTop = '6px';
-                  msg.style.fontSize = '13px';
-                  host.appendChild(msg);
-                  setTimeout(() => { if (msg && msg.parentNode) msg.parentNode.removeChild(msg); }, 4000);
-                }
-              }
-            });
-          });
-        });
-      }
+                                const host = input.closest('.parameters') || input.closest('.parameters-container') || op;
+                                let msg = host.querySelector('.json-only-warning');
+                                if (!msg) {
+                                    msg = document.createElement('div');
+                                    msg.className = 'json-only-warning';
+                                    msg.textContent = 'Only JSON credentials are accepted for this endpoint. Please upload a .json file.';
+                                    msg.style.color = '#a61a1a';
+                                    msg.style.fontWeight = '600';
+                                    msg.style.marginTop = '6px';
+                                    msg.style.fontSize = '13px';
+                                    host.appendChild(msg);
+                                    setTimeout(() => { if (msg && msg.parentNode) msg.parentNode.removeChild(msg); }, 4000);
+                                }
+                            }
+                        });
+                    });
+                });
+            }
 
-      const rerunJsonGuard = () => enforceJsonForUploadConfig();
-      const mo2 = new MutationObserver(rerunJsonGuard);
-      mo2.observe(container, { childList: true, subtree: true });
+            const rerunJsonGuard = () => enforceJsonForUploadConfig();
+            const mo2 = new MutationObserver(rerunJsonGuard);
+            mo2.observe(container, { childList: true, subtree: true });
 
-      setTimeout(rerunJsonGuard, 100);
-      setTimeout(rerunJsonGuard, 400);
-      setTimeout(rerunJsonGuard, 1200);
-    })();
+            setTimeout(rerunJsonGuard, 100);
+            setTimeout(rerunJsonGuard, 400);
+            setTimeout(rerunJsonGuard, 1200);
+        })();
     </script>
-    
+
 </body>
 
 </html>

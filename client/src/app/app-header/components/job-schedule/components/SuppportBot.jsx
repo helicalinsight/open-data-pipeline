@@ -163,7 +163,7 @@ const SuppportBot = (props) => {
         title={
           <div className="dFlex alignCenter">
             <img
-              src={`${imagePath}/favicon.svg`}
+              src={`${imagePath}favicon.svg`}
               style={{
                 height: "18px",
                 marginRight: "5px",

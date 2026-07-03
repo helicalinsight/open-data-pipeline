@@ -64,6 +64,7 @@ checkBrowsers(paths.appPath, isInteractive)
     fs.emptyDirSync(paths.appBuild);
     // Merge with the public folder
     copyPublicFolder();
+    copyStaticImages();
     // Start the webpack build
     return build(previousFileSizes);
   })
@@ -85,6 +86,8 @@ checkBrowsers(paths.appPath, isInteractive)
       } else {
         console.log(chalk.green('Compiled successfully.\n'));
       }
+
+      patchProductionIndexHtml();
 
       console.log('File sizes after gzip:\n');
       printFileSizesAfterBuild(
@@ -218,4 +221,28 @@ function copyPublicFolder() {
     dereference: true,
     filter: file => file !== paths.appHtml,
   });
+}
+
+function patchProductionIndexHtml() {
+  const indexPath = path.join(paths.appBuild, "index.html");
+  if (!fs.existsSync(indexPath)) {
+    return;
+  }
+
+  const html = fs.readFileSync(indexPath, "utf8");
+  const patched = html.replace(
+    'href="/favicon.svg"',
+    'href="/static/react/images/favicon.svg"'
+  );
+  fs.writeFileSync(indexPath, patched);
+}
+
+function copyStaticImages() {
+  const imagesDir = path.join(paths.appBuild, "images");
+  fs.ensureDirSync(imagesDir);
+
+  const faviconSrc = path.join(paths.appPublic, "favicon.svg");
+  if (fs.existsSync(faviconSrc)) {
+    fs.copySync(faviconSrc, path.join(imagesDir, "favicon.svg"));
+  }
 }

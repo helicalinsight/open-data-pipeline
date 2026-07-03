@@ -133,7 +133,7 @@ const LoginPage = () => {
           <h1 className="opendatapipeline-text">Open Data Pipeline</h1>
           <sup>
             <img
-              src={`${imagePath}/favicon.svg`}
+              src={`${imagePath}favicon.svg`}
               className="odp-logo"
               alt="logo"
             />

@@ -710,7 +710,7 @@ const CustomEditor = ({
                         ) : (
                           <Tooltip title="ACE Assistant">
                             <img
-                              src={`${imagePath}/favicon.svg`}
+                              src={`${imagePath}favicon.svg`}
                               style={{ height: "23px", display: "block" }}
                               alt="logo"
                             />
