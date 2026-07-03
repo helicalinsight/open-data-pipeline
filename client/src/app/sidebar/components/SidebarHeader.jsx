@@ -144,7 +144,7 @@ function SidebarHeader({ isSidebarCollapsed }) {
     >
       <div className="minimize-menu">
         <span className="ad-title" data-testid="app-logo-title">
-          Ask On Data
+          Open Data Pipeline
           <sup>
             <img
               src={`${imagePath}/favicon.svg`}

@@ -26,7 +26,7 @@ const DEV_BUILD_PATH = "build";
 
 const PRODUCTION_BUILD_PATH = "build";
 
-const LOCAL_DEV = "../askondata/src/api/static/react";
+const LOCAL_DEV = "../opendatapipeline/src/api/static/react";
 // FOR Production CHANNEL
 const isDev = process.env.REACT_APP_SERVER_ENVIRONMENT === "dev";
 const isProd = process.env.REACT_APP_SERVER_ENVIRONMENT === "prod";
