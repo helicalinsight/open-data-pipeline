@@ -22,8 +22,8 @@ client/npm-debug.log*
 *.pyc
 __pycache__/
 .tar.gz
-askondata/src/api/static
-askondata/src/api/templates
+opendatapipeline/src/api/static
+opendatapipeline/src/api/templates
 rasachatbot/models
 
 # others
@@ -33,6 +33,6 @@ rasachatbot/models
 
 # Google Sheet credentials
 spark_server_app/spark_server/database_connectors/connector_jars/googlesheet/gsforaod-local.json
-askondata/tests/test_src/test_configurations/test_hooks/google_sheets_creds-local.json
-askondata/tests/test_src/test_configurations/test_hooks/databricks_creds-local.json
-askondata/tests/test_src/test_configurations/test_hooks/s3_creds-local.json
+opendatapipeline/tests/test_src/test_configurations/test_hooks/google_sheets_creds-local.json
+opendatapipeline/tests/test_src/test_configurations/test_hooks/databricks_creds-local.json
+opendatapipeline/tests/test_src/test_configurations/test_hooks/s3_creds-local.json
