@@ -95,7 +95,7 @@ wc_majority = WriteConcern("majority", wtimeout=1000)
 rest_api = Api(
     api_blueprint, 
     version="1.0", 
-    title="Ask On Data API", 
+    title="Open Data Pipeline API", 
     add_specs=True,  
     doc=False,   
     authorizations={

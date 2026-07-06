@@ -256,7 +256,6 @@ services:
     networks:
       open-data-pipeline-cluster:
 
-
   open_data_pipeline_airflow_init:
     <<: *airflow-common
     # container_name: open_data_pipeline_airflow_init
@@ -418,7 +417,7 @@ services:
     profiles:
       - prod
 
-  ####### ASK ON DATA ########
+  ####### Open Data Pipeline ########
   open_data_pipeline_api:
     image: hiee/open-data-pipeline:${ODP_IMAGE_TAG:-dev}
     # container_name: open_data_pipeline_api

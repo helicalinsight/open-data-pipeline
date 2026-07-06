@@ -1,6 +1,6 @@
 # DLT Server Application
 
-The `dlt_server_app` is the one of the engines for executing data pipelines and migrations within the Ask On Data ecosystem. It acts as a bridge between scheduled Airflow jobs and the underlying data sources/destinations. It supports running custom Python/DLT scripts as well as executing pre-configured, scalable data migration pipelines (including CDC, full loads, and flat-file processing).
+The `dlt_server_app` is the one of the engines for executing data pipelines and migrations within the Open Data Pipeline ecosystem. It acts as a bridge between scheduled Airflow jobs and the underlying data sources/destinations. It supports running custom Python/DLT scripts as well as executing pre-configured, scalable data migration pipelines (including CDC, full loads, and flat-file processing).
 
 ## Core Execution Flow
 
