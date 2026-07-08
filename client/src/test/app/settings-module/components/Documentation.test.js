@@ -33,13 +33,13 @@ describe("Documentation Component", () => {
   it("should render component without error", () => {
     process.env.REACT_APP_SERVER_ENVIRONMENT = "dev";
     renderComponent();
-    expect(screen.getByText("AOD API Documentation")).toBeInTheDocument();
+    expect(screen.getByText("ODP API Documentation")).toBeInTheDocument();
   });
 
   it("should contain a link with correct attributes", () => {
     process.env.REACT_APP_SERVER_ENVIRONMENT = "dev";
     renderComponent();
-    const link = screen.getByRole("link", { name: /AOD API Documentation/i });
+    const link = screen.getByRole("link", { name: /ODP API Documentation/i });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
