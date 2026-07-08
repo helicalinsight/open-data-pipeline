@@ -2,7 +2,7 @@ from .api import app
 import os
 import subprocess
 import multiprocessing
-ASKONDATA_PORT=os.getenv("ASKONDATA_PORT", 3001)
+OPENDATAPIPELINE_PORT=os.getenv("ASKONDATA_PORT", 3001)
 
 @app.shell_context_processor
 def make_shell_context():
@@ -15,7 +15,7 @@ def start_gunicorn():
         'gunicorn',
         '--reload',
         '-w', str(num_workers),            # Number of worker processes
-        '-b', f'0.0.0.0:{ASKONDATA_PORT}', # Binding address and port
+        '-b', f'0.0.0.0:{OPENDATAPIPELINE_PORT}', # Binding address and port
         '--timeout', '300',                # Timeout set to 5 minutes to allow run now to finish
         'src.api:app'         # Adjust this according to your module structure
     ]
@@ -27,4 +27,4 @@ if __name__ == '__main__':
     elif os.getenv("APP_ENVIRONMENT") == "dev":
         start_gunicorn()
     else:
-        app.run(debug=True, host="0.0.0.0", port=ASKONDATA_PORT, threaded=True)
+        app.run(debug=True, host="0.0.0.0", port=OPENDATAPIPELINE_PORT, threaded=True)

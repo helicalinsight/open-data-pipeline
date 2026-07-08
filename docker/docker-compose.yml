@@ -29,9 +29,7 @@ x-mongo-common: &mongo-common
     - prod
 
 x-airflow: &airflow-common
-  build:
-    context: .
-    dockerfile: airflow_docker.Dockerfile
+  image: odp-airflow:latest
   restart: always
   env_file:
     - .env
@@ -137,6 +135,7 @@ x-hadoop-common: &hadoop-common
 
 services:
   open_data_pipeline_mongo_primary:
+    container_name: odp-mongo-primary
     <<: *mongo-common
     hostname: askondata_mongo_primary
     healthcheck:
@@ -162,6 +161,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   open_data_pipeline_mongo_secondary:
+    container_name: odp-mongo-secondary
     <<: *mongo-common
     hostname: askondata_mongo_secondary
     healthcheck:
@@ -184,6 +184,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   open_data_pipeline_mongo_tertiary:
+    container_name: odp-mongo-tertiary
     <<: *mongo-common
     hostname: askondata_mongo_tertiary
     healthcheck:
@@ -206,6 +207,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
 
   open_data_pipeline_mongo_ready:
+    container_name: odp-mongo-ready
     image: mongo:${MONGO_VERSION:-7.0.5}
     command:
       - /bin/bash
@@ -237,7 +239,7 @@ services:
   ##### AIRFLOW #######
   open_data_pipeline_airflow_postgres:
     image: postgres:${POSTGRES_VERSION}
-    # container_name: open_data_pipeline_airflow_postgres
+    container_name: odp-airflow-postgres
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-askondata}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-askondata}
@@ -256,10 +258,12 @@ services:
     networks:
       open-data-pipeline-cluster:
 
-
   open_data_pipeline_airflow_init:
     <<: *airflow-common
-    # container_name: open_data_pipeline_airflow_init
+    build:
+      context: .
+      dockerfile: airflow_docker.Dockerfile
+    container_name: odp-airflow-init
     entrypoint: /bin/bash
     command:
       - -c
@@ -297,7 +301,7 @@ services:
       - -c
       - |
         cp -r /airflow_tmp/* /airflow/ && airflow webserver
-    # container_name: open_data_pipeline_airflow_webserver
+    container_name: odp-airflow-webserver
     environment:
       <<: *airflow-common-env
     restart: always
@@ -322,7 +326,7 @@ services:
         cp -r /airflow_tmp/* /airflow/ && airflow scheduler
     environment:
       <<: *airflow-common-env
-    # container_name: open_data_pipeline_airflow_scheduler
+    container_name: odp-airflow-scheduler
     restart: always
     user: "0:0"
     healthcheck:
@@ -339,7 +343,7 @@ services:
   ######## SPARK ##########
   open-data-pipeline-spark-master:
     <<: *spark-common
-    # container_name: open-data-pipeline-spark-master
+    container_name: odp-spark-master
     environment:
       - SPARK_CONF_DIR=/opt/spark/conf
     command:
@@ -361,7 +365,7 @@ services:
 
   open-data-pipeline-spark-worker:
     <<: *spark-common
-    # container_name: open-data-pipeline-spark-worker
+    container_name: odp-spark-worker
     environment:
       - SPARK_CONF_DIR=/opt/spark/conf
     command:
@@ -386,7 +390,7 @@ services:
 
   ####### Ollama #######
   open_data_pipeline_ollama:
-    # container_name: open_data_pipeline_ollama
+    container_name: odp-ollama
     image: ollama/ollama:${OLLAMA_VERSION:-0.3.3}
     pull_policy: missing
     restart: always
@@ -418,10 +422,10 @@ services:
     profiles:
       - prod
 
-  ####### ASK ON DATA ########
+  ####### Open Data Pipeline ########
   open_data_pipeline_api:
     image: hiee/open-data-pipeline:${ODP_IMAGE_TAG:-dev}
-    # container_name: open_data_pipeline_api
+    container_name: odp-api
     pull_policy: always
     environment:
       - APP_ENVIRONMENT=${APP_ENVIRONMENT:-prod}
@@ -474,7 +478,7 @@ services:
   ## LOAD BALANCER ###
   open_data_pipeline_loadbalancer:
     image: nginx:latest
-    # container_name: open_data_pipeline_loadbalancer
+    container_name: odp-loadbalancer
     pull_policy: missing
     ports:
       - "443:443"

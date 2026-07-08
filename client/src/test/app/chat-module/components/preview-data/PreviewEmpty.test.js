@@ -27,12 +27,12 @@ describe("PreviewEmpty component", () => {
       "It seems you haven't added any files yet."
     );
     const message2 = screen.getByText(
-      "To load files, you can use a prompt like"
+      "To load files, use the datasources option"
     );
 
     expect(heading).toBeTruthy();
     expect(message1).toBeTruthy();
     expect(message2).toBeTruthy();
   });
-  
+
 });

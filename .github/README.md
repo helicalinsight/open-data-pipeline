@@ -8,7 +8,7 @@ The easiest way to get started with OpenDataPipeline is by using our managed pro
 
 If you prefer to host it yourself, OpenDataPipeline can be set up locally using Docker. Our local setup spins up an Airflow webserver, a Spark cluster, and MongoDB — everything you need for robust data operations.
 
-\# Note: The commands assume you are in the root folder of cloned repository.
+\# Note: The commands assume you are in the root folder of cloned repository. We recommend using a setup with RAM >8GB and Free Disk Space >15GB. Following instructions have been tested on WSL2, and should work on any Linux machine.
 
 1. **Prerequisites**: Ensure you have [Docker](https://www.docker.com/) (v24+) and [Node.js](https://nodejs.org/) (v18+) installed.
 

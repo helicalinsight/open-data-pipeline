@@ -18,7 +18,7 @@ def setup_sphinx(docs_folder):
     
     # Sphinx quickstart setup
     sphinx_setup_input = """n
-            Askondata
+            OpenDataPipeline
             Helical
             1.0.0
 
@@ -75,7 +75,7 @@ def build_html_docs(docs_folder):
 
 '''def update_modules_rst1(docs_folder):
     """Update modules.rst with submodules."""
-    askondata_src_path = os.path.join(os.path.dirname(docs_folder), 'askondata', 'src')
+    opendatapipeline_src_path = os.path.join(os.path.dirname(docs_folder), 'opendatapipeine', 'src')
     modules_path = os.path.join(docs_folder, 'modules.rst')
     
     def get_submodules(path):
@@ -99,7 +99,7 @@ def build_html_docs(docs_folder):
         
         return submodules
     
-    submodules = get_submodules(askondata_src_path)
+    submodules = get_submodules(opendatapipeline_src_path)
     
     # Generating the toctree and automodule sections
     toctree_entries = []
@@ -114,7 +114,7 @@ def build_html_docs(docs_folder):
     maxdepth = 4
     
     # Constructing the final content
-    modules_content = "askondata\n=========\n\n"
+    modules_content = "opendatapipeline\n=========\n\n"
     modules_content += f".. toctree::\n   :maxdepth: {maxdepth}\n\n"
     modules_content += '\n'.join(toctree_entries) + "\n\n"
     modules_content += '\n'.join(automodule_entries)
@@ -125,7 +125,7 @@ def build_html_docs(docs_folder):
 
 def update_modules_rst2(docs_folder):
     """Update modules.rst with submodules."""
-    askondata_src_path = os.path.join(os.path.dirname(docs_folder), 'askondata', 'src')
+    opendatapipeline_src_path = os.path.join(os.path.dirname(docs_folder), 'opendatapipeline', 'src')
     modules_path = os.path.join(docs_folder, 'modules.rst')
     
     def get_submodules(path):
@@ -153,7 +153,7 @@ def update_modules_rst2(docs_folder):
         
         return submodules
     
-    submodules = get_submodules(askondata_src_path)
+    submodules = get_submodules(opendatapipeline_src_path)
     
     # Generate the hierarchical structure
     def generate_entries(submodules):
@@ -177,7 +177,7 @@ def update_modules_rst2(docs_folder):
     maxdepth = 4
     
     # Constructing the final content
-    modules_content = "askondata\n=========\n\n"
+    modules_content = "opendatapipeline\n=========\n\n"
     modules_content += f".. toctree::\n   :maxdepth: {maxdepth}\n\n"
     modules_content += '\n'.join(automodule_entries)
     
@@ -187,7 +187,7 @@ def update_modules_rst2(docs_folder):
 
 def update_modules_rst(docs_folder):
     """Update modules.rst with submodules."""
-    askondata_src_path = os.path.join(os.path.dirname(docs_folder), 'src')
+    opendatapipeline_src_path = os.path.join(os.path.dirname(docs_folder), 'src')
     modules_path = os.path.join(docs_folder, 'modules.rst')
     
     def get_submodules(path):
@@ -215,7 +215,7 @@ def update_modules_rst(docs_folder):
         
         return submodules
     
-    submodules = get_submodules(askondata_src_path)
+    submodules = get_submodules(opendatapipeline_src_path)
     
     # Generate the hierarchical structure
     def generate_entries(submodules):
@@ -232,7 +232,7 @@ def update_modules_rst(docs_folder):
     
     # Write the main modules.rst file
     with open(modules_path, 'w') as file:
-        file.write("askondata\n=========\n\n")
+        file.write("opendatapipeline\n=========\n\n")
         file.write(".. toctree::\n   :maxdepth: 1\n   :caption: Contents\n\n")
         
         for module_name in automodule_entries.keys():
