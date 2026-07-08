@@ -14,8 +14,7 @@ const PreviewEmpty = () => {
       <h2 className="no-data-heading">No Files Yet!</h2>
       <span>It seems you haven't added any files yet.</span>
       <span>
-        To load files, you can use a prompt like{" "}
-        <Text italic>'Load my files..'</Text>
+        To load files, use the datasources option from top right panel...
       </span>
     </div>
   );
