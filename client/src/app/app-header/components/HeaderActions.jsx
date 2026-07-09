@@ -83,6 +83,7 @@ import { setSelectedServiceType } from "../../../store/actions/dmsAction";
 
 const color = "#919191";
 const { Panel } = Collapse;
+const SHOW_REDO_ICON = false;
 const HeaderActions = (props) => {
   const { setOpenDbModal, message } = props;
   const dispatch = useDispatch();
@@ -517,7 +518,7 @@ const HeaderActions = (props) => {
           </PremiumFeatureWrapper>
         )}
 
-        {!isDms && (
+        {SHOW_REDO_ICON && !isDms && (
           <PremiumFeatureWrapper
             module="job"
             feature="redo"
