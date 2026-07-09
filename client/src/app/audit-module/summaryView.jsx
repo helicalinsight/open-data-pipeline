@@ -16,6 +16,7 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 
 const { Option } = Select;
 const SERVICE_TYPES = ["dts", "dms"];
+const formatNumber = (value) => Number(value ?? 0).toLocaleString("en-US");
 const isValidServiceType = (serviceType) => {
   return serviceType && SERVICE_TYPES.includes(serviceType.toLowerCase());
 };
@@ -231,6 +232,11 @@ const SummaryView = ({ onBarClick }) => {
     legend: {
       position: "top-left",
     },
+    axis: {
+      y: {
+        labelFormatter: formatNumber,
+      },
+    },
     style: {
       cursor: "pointer",
     },
@@ -246,7 +252,7 @@ const SummaryView = ({ onBarClick }) => {
             : `Day ${datum.date}`;
           return {
             name: `${datum.category} - ${metricName} (${xLabel})`,
-            value: datum.usage,
+            value: formatNumber(datum.usage),
           };
         },
       ],
