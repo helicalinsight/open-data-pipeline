@@ -2039,8 +2039,7 @@ export const DefaultSVG = () => {
 };
 
 export const CockroachDBSVG = () => (
-  <svg width="50" height="50" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-    <path fill="#0F172A" d="M0 0h240v240H0z"/>
+  <svg width="50" height="50" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path fill="#19A85E" d="M120 40c-25 0-45 15-52 35l-18-9-5 10 20 10c-3 8-5 16-5 24 0 10 2 20 6 29l-26 13 4 9 27-13c9 14 24 23 41 23h16c17 0 32-9 41-23l27 13 4-9-26-13c4-9 6-19 6-29 0-8-2-16-5-24l20-10-5-10-18 9c-7-20-27-35-52-35zm-8 40h16v16h-16V80zm-4 44h24v16h-24v-16zm-8 44h40v16H100v-16z"/>
     <path fill="#34D399" d="M110 50h20v10h-20zm-20 80h60v10H90z"/>
   </svg>

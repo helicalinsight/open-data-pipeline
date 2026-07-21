@@ -105,7 +105,7 @@ class CreateStrings: # pragma: no cover
         """
         
         try:
-            if engine in ["ms_sql_server", "oracle", "firebird", "mysql",'postgres']:
+            if engine in ["ms_sql_server", "oracle", "firebird", "mysql", "postgres", "cockroachdb"]:
                 if connection_url_dict.get('driver_name'):
                     connection_url = URL.create(connection_url_dict["driver"], username=connection_url_dict["username"], password=connection_url_dict["password"],
                                     host=connection_url_dict["host"], database=connection_url_dict["database"], port=connection_url_dict["port"],

@@ -183,7 +183,7 @@ class CreateStrings:
         from sqlalchemy.engine import URL
 
         try:
-            if engine in ["ms_sql_server", "oracle", "firebird", "mysql", "postgres"]:
+            if engine in ["ms_sql_server", "oracle", "firebird", "mysql", "postgres", "cockroachdb"]:
                 if connection_url_dict.get("driver_name"):
                     connection_url = URL.create(
                         connection_url_dict["driver"],
