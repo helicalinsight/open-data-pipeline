@@ -49,7 +49,8 @@ DatabaseType = Literal[
     "duckdb",
     "sqlite",
     "firebird",
-    "google_sheets"
+    "google_sheets",
+    "cockroachdb"
 ]
 
 from core.datasource.connector import DataSourceConnector
@@ -149,18 +150,19 @@ class MigrationEngine:
         db_type = connection.get("db_type", "postgresql").lower()
         common_required = ["db_type"]
         db_specific_required = {
-            "postgresql": ["host", "port", "database", "username", "password"],
-            "postgres":   ["host", "port", "database", "username", "password"],
-            "mysql":      ["host", "port", "database", "username", "password"],
-            "mssql":      ["host", "port", "database", "username", "password"],
-            "sqlserver":  ["host", "port", "database", "username", "password"],
-            "firebird":   ["host", "port", "database", "username", "password"],
-            "oracle":     ["host", "port", "username", "password"],
+            "postgresql":  ["host", "port", "database", "username", "password"],
+            "postgres":    ["host", "port", "database", "username", "password"],
+            "mysql":       ["host", "port", "database", "username", "password"],
+            "mssql":       ["host", "port", "database", "username", "password"],
+            "sqlserver":   ["host", "port", "database", "username", "password"],
+            "firebird":    ["host", "port", "database", "username", "password"],
+            "cockroachdb": ["host", "port", "database", "username", "password"],
+            "oracle":      ["host", "port", "username", "password"],
             # "snowflake":  ["account", "username", "password", "database", "warehouse"],
-            "bigquery":   ["project_id", "dataset"],
-            "redshift":   ["host", "port", "database", "username", "password"],
-            "duckdb":     ["database"],
-            "sqlite":     ["database"],
+            "bigquery":    ["project_id", "dataset"],
+            "redshift":    ["host", "port", "database", "username", "password"],
+            "duckdb":      ["database"],
+            "sqlite":      ["database"],
             # "google_sheets": ["credentials_object", "sheet_id"],
         }
         required = common_required + db_specific_required.get(db_type, [])
@@ -604,7 +606,7 @@ class MigrationEngine:
                     engine_args=engine_args
                 )
                 self.logger.info(f"Using SQLAlchemy destination for {dest_db_type}")
-            elif dest_db_type in ["mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite"]:
+            elif dest_db_type in ["mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb"]:
                 destination = dlt.destinations.sqlalchemy(
                     credentials=dest_conn_string,
                     engine_args=engine_args
@@ -910,7 +912,7 @@ class MigrationEngine:
                 duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
                 dest_conn_string = f"duckdb:///{duckdb_path}"
 
-            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite"]:
+            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb"]:
                 destination = dlt.destinations.sqlalchemy(credentials=dest_conn_string, engine_args=engine_args)
             elif dest_db_type == "snowflake":
                 destination = dlt.destinations.snowflake(dest_conn_string)

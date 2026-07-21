@@ -42,9 +42,11 @@ import {
   CouchDBIcon,
   CouchbaseIcon,
   DatabricksIcon,
+  CockroachDBSVG,
 } from "./custom-svg";
 import { excelTypeExtenstions } from "../../constants/appConstants";
 
+const CockroachDBIcon = (props) => <Icon component={CockroachDBSVG} {...props} />;
 const AskDataIcon = (props) => <Icon component={AskData} {...props} />;
 const CsvIcon = (props) => <Icon component={CsvSvg} {...props} />;
 const ExcelIcon = (props) => <Icon component={Excel} {...props} />;
@@ -153,6 +155,8 @@ const CustomIcon = (props) => {
       return <AstraDBIcon />;
     case "MySQL":
       return <MySqlIcon />;
+    case "CockroachDB":
+      return <CockroachDBIcon />;
     case "Postgres":
       return <PostgreSqlIcon />;
     case "Amazon Redshift":

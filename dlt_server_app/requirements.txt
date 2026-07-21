@@ -47,3 +47,4 @@ pytest-mock==3.11.1
 packaging==23.2
 
 protobuf==6.32.0
+sqlalchemy-cockroachdb>=2.0.0

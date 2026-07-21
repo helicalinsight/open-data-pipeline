@@ -42,6 +42,7 @@ class DataSourceConnector:
     DEFAULT_MAPPING: Dict[str, tuple] = {
         "astra": ("core.datasource.implementations.astra", "Astra"),
         "cassandra": ("core.datasource.implementations.cassandra", "Cassandra"),
+        "cockroachdb": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
         "firebird": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
         "mysql": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
         "postgres": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),

@@ -62,6 +62,10 @@ DEFAULT_DRIVERS: Dict[str, Dict[str, Any]] = {
         "drivername": "databricks",
         "default_port": None,
     },
+    "cockroachdb": {
+        "drivername": "cockroachdb",
+        "default_port": 26257,
+    },
 }
 
 

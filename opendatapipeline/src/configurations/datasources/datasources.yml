@@ -902,3 +902,81 @@ datasources:
                     { "name": "HTTP Path", "variable": "http_path", "default": "", "type": "string", "category": "input" },
                     { "name": "Catalog", "variable": "catalog", "default": "", "type": "string", "category": "input" },
                     { "name": "Schema", "variable": "schema", "default": "", "type": "string", "category": "input" }]
+
+  - driver: cockroachdb
+    name: CockroachDB
+    verified: true
+    pooling: true
+    connector_type: sqlalchemy
+    spark: postgresql-42.7.1
+    categoryName: RDBMS
+    categoryType: sql
+    available: true
+    is_valid_dms_source: true
+    is_valid_dms_destination: true
+    connection_string: {
+      "driver": "cockroachdb",
+      "username": None,
+      "password": None,
+      "host": None,
+      "port": None,
+      "database": None}
+    description: |
+        # CockroachDB Connector Documentation
+        
+        The CockroachDB Connector allows you to establish a connection between your application and a CockroachDB database.
+        
+        ## Required Fields
+        
+        To configure the CockroachDB Connector, provide the following information:
+        
+        1. **Host:**
+           - The hostname or IP address of the machine where CockroachDB is running.
+        
+        2. **Username:**
+           - The database user account name.
+        
+        3. **Password:**
+           - The password associated with the username.
+        
+        4. **Port:**
+           - The port number (default is 26257).
+        
+        5. **Database:**
+           - The database name to connect to.
+        
+        ## Pooling Options
+        
+        **Pooling options for CockroachDB:**
+        
+        **`pool_size`:**
+        - Specifies the number of connections to maintain in the pool. Default is 5.
+        
+        **`max_overflow`:**
+        - Controls the number of connections that can be created beyond the pool size. Default is 10.
+        
+        **`pool_timeout`:**
+        - Defines the number of seconds to wait before giving up on getting a connection from the pool. Default is 30 seconds.
+        
+        **`pool_recycle`:**
+        - Determines the number of seconds after which a connection will be recycled. This helps to prevent potential connection leaks. Default is -1 (no recycling).
+        
+        **`poolclass`:**
+        - Allows you to specify a custom pool class. The default pool class is `QueuePool`.
+        
+        **Metadata Configurations:**
+        
+        **`aod_schema`:**
+        - Allows you to specify which `schema` to choose in CockroachDB. E.g `{"aod_schema": ["public"]}`.
+        
+        **`aod_table`:**
+        - Allows you to specify which `tables` to target in CockroachDB. E.g `{"aod_table": ["table1", "table2"]}`.
+        
+        For more detailed information on these parameters, refer to the [SQLAlchemy Pooling Documentation](https://docs.sqlalchemy.org/en/20/core/pooling.html).
+    parameters:
+      basic_auth: [{ "name":"Host","variable":"host", "default":"localhost","type":"string","category":"input"},
+        { "name":"Port","variable":"port", "default":26257,"type":"int","category":"input"},
+        { "name":"Username","variable":"username", "default":'',"type":"string","category":"input"},
+        { "name": "Password","variable": "password", "default": '',"type": "password","category": "input" },
+        { "name":"Database","variable":"database", "default":"","type":"string","category":"input"}]
+
