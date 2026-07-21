@@ -73,129 +73,47 @@ class ReadFile: # pragma: no cover
         
 class CreateStrings: # pragma: no cover
     """
-    Class for creating database connection strings and query strings.
+    Thin delegation wrapper around ``core.datasource.utils.CreateStrings``.
 
-    This class provides methods to generate connection strings and query strings for various database engines.
-
-    :param connection_url_dict: Dictionary containing connection parameters (e.g., driver, username, password).
-    :type connection_url_dict: dict
-    :param engine: The database engine for which the connection string or query string is to be created (e.g., 'mysql', 'postgres').
-    :type engine: str
-    :param catalog: The name of the catalog (table) from which data is to be fetched.
-    :type catalog: str
-    :param columns: List of columns to be selected in the query; if empty, selects all columns.
-    :type columns: list of str
-    :return: Connection string or SQL query string based on the provided parameters.
-    :rtype: str
-    :raises UtilityException: If the connection URL or query cannot be generated for the specified engine.
+    All SQL dialect logic (version queries, LIMIT syntax, connection URL
+    creation) is centralised in the ``core`` module.  This wrapper adds
+    ``opendatapipeline``-specific logging (via ``@Logger.generate``) and
+    converts ``DataSourceException`` to ``UtilityException``.
     """
+
+    def __init__(self):
+        from core.datasource.utils import CreateStrings as _CoreCreateStrings
+        self._core = _CoreCreateStrings()
+
     @Logger.generate
-    
     def create_connection_string(self, connection_url_dict, engine):
         """
-        Generates a database connection string based on the provided dictionary and database engine.
-
-        :param connection_url_dict: Dictionary containing connection parameters (e.g., driver, username, password).
-        :type connection_url_dict: dict
-        :param engine: The database engine for which the connection string is to be created (e.g., 'mysql', 'postgres').
-        :type engine: str
-        :return: A connection string for the specified database engine.
-        :rtype: str
-        :raises UtilityException: If the connection URL cannot be generated for the specified engine.
+        Generates a database connection string. Delegates to ``core``.
         """
-        
         try:
-            if engine in ["ms_sql_server", "oracle", "firebird", "mysql", "postgres", "cockroachdb"]:
-                if connection_url_dict.get('driver_name'):
-                    connection_url = URL.create(connection_url_dict["driver"], username=connection_url_dict["username"], password=connection_url_dict["password"],
-                                    host=connection_url_dict["host"], database=connection_url_dict["database"], port=connection_url_dict["port"],
-                                    query={"driver": connection_url_dict['driver_name']})
-                else:
-                    connection_url = URL.create(connection_url_dict["driver"], username=connection_url_dict["username"], password=connection_url_dict["password"],
-                                    host=connection_url_dict["host"], database=connection_url_dict["database"], port=connection_url_dict["port"])
-            else:
-                raise Exception(f"The engine is not supported {engine}")
-            return connection_url  
+            return self._core.create_connection_string(connection_url_dict, engine)
         except Exception as e: # pragma: no cover
-            logger.error(f"Failed to genererate connection url with connection_url_dict: {connection_url_dict} and engine: {engine}", exc_info=True)
-            raise UtilityException(f"Failed to genererate connection url: {str(e)}") from e
-        
+            logger.error(f"Failed to generate connection url with engine: {engine}", exc_info=True)
+            raise UtilityException(f"Failed to generate connection url: {str(e)}") from e
+
     @Logger.generate
     def get_query_string(self, engine):
         """
-        Retrieves the SQL query string to fetch the version of the database for the specified engine.
-
-        :param engine: The database engine for which the version query is to be retrieved (e.g., 'mysql', 'postgres').
-        :type engine: str
-        :return: SQL query string to fetch the database version.
-        :rtype: str
-        :raises UtilityException: If the engine is not supported or the query cannot be generated.
+        Retrieves the SQL version query for the given engine. Delegates to ``core``.
         """
         try:
-            # used because the select query varies from databases
-            if engine == "ms_sql_server":
-                query = "SELECT @@VERSION;"
-            elif engine == "firebird":
-                query = "SELECT rdb$get_context('SYSTEM', 'ENGINE_VERSION') FROM rdb$database;"
-            elif engine == "oracle":
-                query = "SELECT * FROM v$version"
-            elif engine == "mysql":
-                query = "SELECT VERSION()"
-            elif engine == "postgres":
-                query = "SELECT VERSION()"
-            elif engine == "snowflake":
-                query = "select current_version()"
-            elif engine == "databricks":
-                query = "SELECT current_catalog()"
-            else:
-                raise Exception(f"The engine is not supported {engine}")
-            return query  
+            return self._core.get_query_string(engine)
         except Exception as e: # pragma: no cover
             logger.error(f"Failed to get query with engine: {engine}", exc_info=True)
             raise UtilityException(f"Failed to get query: {str(e)}") from e
-        
+
     @Logger.generate
     def get_fetch_data_string(self, engine, catalog, columns, num_rows=100):
         """
-        Constructs an SQL query string to fetch data from a specified catalog with optional columns.
-
-        :param engine: The database engine for which the query is to be constructed (e.g., 'mysql', 'postgres').
-        :type engine: str
-        :param catalog: The name of the catalog (table) from which data is to be fetched.
-        :type catalog: str
-        :param columns: List of columns to be selected in the query; if empty, selects all columns.
-        :type columns: list of str
-        :return: SQL query string to fetch data.
-        :rtype: str
-        :raises UtilityException: If the engine is not supported or the query cannot be generated.
+        Constructs an SQL SELECT query for fetching data. Delegates to ``core``.
         """
-        # used because the select query varies from databases
         try:
-            if columns != [] and columns != None:
-                col = ", ".join(columns)
-            else:
-                col = "*"
-            if engine == "ms_sql_server":
-                query = f"SELECT TOP {num_rows} {col} FROM {catalog};"
-            elif engine == "firebird":
-                query = f"SELECT FIRST {num_rows} {col} FROM {catalog};"
-            elif engine == "oracle":
-                if col != "*":
-                    col = ', '.join(f'"{col_value}"' for col_value in columns)
-                schema, table = catalog.split('.')
-                catalog_value = f'"{schema.lower()}"."{table.upper()}"'
-                query = f'SELECT {col} FROM {catalog_value} FETCH FIRST {num_rows} ROWS ONLY'
-            elif engine == "mysql":
-                query =  f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
-            elif engine == "postgres":
-                query =  f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
-            elif engine == "snowflake":
-                query =  f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
-            elif engine == "databricks":
-                query =  f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
-            else:
-                raise Exception(f"The engine is not supported {engine}")
-            return query
+            return self._core.get_fetch_data_string(engine, catalog, columns, num_rows)
         except Exception as e: # pragma: no cover
             logger.error(f"Failed to get query with engine: {engine}, catalog: {catalog} and columns: {columns}", exc_info=True)
             raise UtilityException(f"Failed to get query: {str(e)}") from e

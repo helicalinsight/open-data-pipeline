@@ -149,23 +149,15 @@ class MigrationEngine:
     def _validate_connection(self, connection: Dict[str, Any], name: str):
         db_type = connection.get("db_type", "postgresql").lower()
         common_required = ["db_type"]
+        # Default required parameters for standard RDBMS (Postgres, MySQL, SQL Server, CockroachDB, etc.)
+        default_required = ["host", "port", "database", "username", "password"]
         db_specific_required = {
-            "postgresql":  ["host", "port", "database", "username", "password"],
-            "postgres":    ["host", "port", "database", "username", "password"],
-            "mysql":       ["host", "port", "database", "username", "password"],
-            "mssql":       ["host", "port", "database", "username", "password"],
-            "sqlserver":   ["host", "port", "database", "username", "password"],
-            "firebird":    ["host", "port", "database", "username", "password"],
-            "cockroachdb": ["host", "port", "database", "username", "password"],
             "oracle":      ["host", "port", "username", "password"],
-            # "snowflake":  ["account", "username", "password", "database", "warehouse"],
             "bigquery":    ["project_id", "dataset"],
-            "redshift":    ["host", "port", "database", "username", "password"],
             "duckdb":      ["database"],
             "sqlite":      ["database"],
-            # "google_sheets": ["credentials_object", "sheet_id"],
         }
-        required = common_required + db_specific_required.get(db_type, [])
+        required = common_required + db_specific_required.get(db_type, default_required)
         missing = [field for field in required if field not in connection or not connection[field]]
         if missing:
             raise ValueError(f"Missing required fields in {name} for {db_type}: {missing}")

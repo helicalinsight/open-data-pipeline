@@ -183,31 +183,26 @@ class CreateStrings:
         from sqlalchemy.engine import URL
 
         try:
-            if engine in ["ms_sql_server", "oracle", "firebird", "mysql", "postgres", "cockroachdb"]:
-                if connection_url_dict.get("driver_name"):
-                    connection_url = URL.create(
-                        connection_url_dict["driver"],
-                        username=connection_url_dict["username"],
-                        password=connection_url_dict["password"],
-                        host=connection_url_dict["host"],
-                        database=connection_url_dict["database"],
-                        port=connection_url_dict["port"],
-                        query={"driver": connection_url_dict["driver_name"]},
-                    )
-                else:
-                    connection_url = URL.create(
-                        connection_url_dict["driver"],
-                        username=connection_url_dict["username"],
-                        password=connection_url_dict["password"],
-                        host=connection_url_dict["host"],
-                        database=connection_url_dict["database"],
-                        port=connection_url_dict["port"],
-                    )
+            if connection_url_dict.get("driver_name"):
+                connection_url = URL.create(
+                    connection_url_dict["driver"],
+                    username=connection_url_dict["username"],
+                    password=connection_url_dict["password"],
+                    host=connection_url_dict["host"],
+                    database=connection_url_dict["database"],
+                    port=connection_url_dict["port"],
+                    query={"driver": connection_url_dict["driver_name"]},
+                )
             else:
-                raise DataSourceException(f"The engine is not supported: {engine}")
+                connection_url = URL.create(
+                    connection_url_dict["driver"],
+                    username=connection_url_dict["username"],
+                    password=connection_url_dict["password"],
+                    host=connection_url_dict["host"],
+                    database=connection_url_dict["database"],
+                    port=connection_url_dict["port"],
+                )
             return connection_url
-        except DataSourceException:
-            raise
         except Exception as e:
             raise DataSourceException(
                 f"Failed to generate connection url for engine '{engine}': {str(e)}"
@@ -217,6 +212,8 @@ class CreateStrings:
         """
         Return a SQL query to test connectivity / fetch version info.
 
+        Reads ``version_query`` from ``core.datasource.registry.DEFAULT_DRIVERS``.
+
         Args:
             engine: The database engine identifier.
 
@@ -224,21 +221,14 @@ class CreateStrings:
             A SQL query string.
 
         Raises:
-            DataSourceException: If the engine is not supported.
+            DataSourceException: If the engine is not registered.
         """
-        queries = {
-            "ms_sql_server": "SELECT @@VERSION;",
-            "firebird": "SELECT rdb$get_context('SYSTEM', 'ENGINE_VERSION') FROM rdb$database;",
-            "oracle": "SELECT * FROM v$version",
-            "mysql": "SELECT VERSION()",
-            "postgres": "SELECT VERSION()",
-            "snowflake": "select current_version()",
-            "databricks": "SELECT current_catalog()",
-        }
-        query = queries.get(engine)
-        if query is None:
+        from core.datasource.registry import DEFAULT_DRIVERS
+
+        driver_info = DEFAULT_DRIVERS.get(engine)
+        if driver_info is None:
             raise DataSourceException(f"The engine is not supported: {engine}")
-        return query
+        return driver_info["version_query"]
 
     def get_fetch_data_string(
         self,
@@ -250,7 +240,8 @@ class CreateStrings:
         """
         Construct a SQL SELECT statement for fetching data.
 
-        Handles dialect-specific LIMIT/TOP/FETCH syntax.
+        Reads ``limit_style`` from ``core.datasource.registry.DEFAULT_DRIVERS``
+        to determine dialect-specific LIMIT/TOP/FETCH syntax.
 
         Args:
             engine: The database engine identifier.
@@ -262,28 +253,31 @@ class CreateStrings:
             A SQL query string.
 
         Raises:
-            DataSourceException: If the engine is not supported.
+            DataSourceException: If the engine is not registered.
         """
-        try:
-            if columns:
-                col = ", ".join(columns)
-            else:
-                col = "*"
+        from core.datasource.registry import DEFAULT_DRIVERS
 
-            if engine == "ms_sql_server":
+        driver_info = DEFAULT_DRIVERS.get(engine)
+        if driver_info is None:
+            raise DataSourceException(f"The engine is not supported: {engine}")
+
+        try:
+            col = ", ".join(columns) if columns else "*"
+            limit_style = driver_info.get("limit_style", "limit")
+
+            if limit_style == "top":
                 return f"SELECT TOP {num_rows} {col} FROM {catalog};"
-            elif engine == "firebird":
+            elif limit_style == "first":
                 return f"SELECT FIRST {num_rows} {col} FROM {catalog};"
-            elif engine == "oracle":
+            elif limit_style == "fetch_first":
                 if col != "*":
                     col = ", ".join(f'"{c}"' for c in columns)
                 schema, table = catalog.split(".")
                 catalog_value = f'"{schema.lower()}"."{table.upper()}"'
                 return f"SELECT {col} FROM {catalog_value} FETCH FIRST {num_rows} ROWS ONLY"
-            elif engine in ("mysql", "postgres", "snowflake", "databricks"):
-                return f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
             else:
-                raise DataSourceException(f"The engine is not supported: {engine}")
+                # "limit" — standard SQL (MySQL, Postgres, Snowflake, CockroachDB, etc.)
+                return f"SELECT {col} FROM {catalog} LIMIT {num_rows}"
         except DataSourceException:
             raise
         except Exception as e:

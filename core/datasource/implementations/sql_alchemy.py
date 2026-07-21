@@ -29,44 +29,8 @@ DEFAULT_MAX_OVERFLOW = 20
 DEFAULT_POOL_TIMEOUT = 30
 DEFAULT_POOL_RECYCLE = 1800
 
-# Driver mapping — consolidates datasources.yml connection_string drivers
-
-# TODO: instead of duplication in defining drivername, we should consider storing datasources yml at a central place. Since this is core module, we do not want to hard code and access a file stored in opendatapipeline/ module from here.
-DEFAULT_DRIVERS: Dict[str, Dict[str, Any]] = {
-    "postgres": {
-        "drivername": "postgresql+psycopg2",
-        "default_port": 5432,
-    },
-    "mysql": {
-        "drivername": "mysql+mysqlconnector",
-        "default_port": 3306,
-    },
-    "ms_sql_server": {
-        "drivername": "mssql+pyodbc",
-        "driver_name": "ODBC Driver 18 for SQL Server",
-        "default_port": 1433,
-    },
-    "oracle": {
-        "drivername": "oracle+cx_oracle",
-        "default_port": 1521,
-    },
-    "firebird": {
-        "drivername": "firebird+firebird",
-        "default_port": 3050,
-    },
-    "snowflake": {
-        "drivername": "snowflake",
-        "default_port": None,
-    },
-    "databricks": {
-        "drivername": "databricks",
-        "default_port": None,
-    },
-    "cockroachdb": {
-        "drivername": "cockroachdb",
-        "default_port": 26257,
-    },
-}
+# Driver mapping — consolidated into core.datasource.registry
+from core.datasource.registry import DEFAULT_DRIVERS
 
 
 class SqlAlchemy(DBConnection):  # pragma: no cover

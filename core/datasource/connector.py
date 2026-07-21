@@ -38,27 +38,27 @@ class DataSourceConnector:
     """
 
     # Mapping: source_type -> (module_path, class_name)
-    # Module paths are relative to core.datasource.implementations
+    # Only non-SQLAlchemy connectors need explicit entries here.
+    # All databases registered in core.datasource.registry.DEFAULT_DRIVERS
+    # are auto-registered as SqlAlchemy connectors in __init__().
     DEFAULT_MAPPING: Dict[str, tuple] = {
         "astra": ("core.datasource.implementations.astra", "Astra"),
         "cassandra": ("core.datasource.implementations.cassandra", "Cassandra"),
-        "cockroachdb": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
-        "firebird": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
-        "mysql": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
-        "postgres": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
         "redshift": ("core.datasource.implementations.redshift", "Redshift"),
-        "snowflake": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
-        "oracle": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
-        "ms_sql_server": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
         "google_sheets": ("core.datasource.implementations.google_sheets", "GoogleSheets"),
         "s3": ("core.datasource.implementations.s3", "S3"),
         "couchbase": ("core.datasource.implementations.document_db", "UnifiedDocumentDB"),
-        "databricks": ("core.datasource.implementations.sql_alchemy", "SqlAlchemy"),
     }
 
     def __init__(self) -> None:
         # Instance-level mapping allows per-instance customisation
         self._mapping: Dict[str, tuple] = dict(self.DEFAULT_MAPPING)
+        # Auto-register all SQLAlchemy-backed databases from the central registry
+        from core.datasource.registry import DEFAULT_DRIVERS
+        sqla_entry = ("core.datasource.implementations.sql_alchemy", "SqlAlchemy")
+        for db_type in DEFAULT_DRIVERS:
+            if db_type not in self._mapping:
+                self._mapping[db_type] = sqla_entry
         # Cache of already-imported classes
         self._class_cache: Dict[str, Type[DBConnection]] = {}
 
