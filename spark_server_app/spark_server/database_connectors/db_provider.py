@@ -11,6 +11,7 @@ from .oracle import Oracle
 from .s3 import S3
 from .couchbase import Couchbase
 from .databricks import Databricks
+from .clickhouse import ClickHouse
 
 from ..logger.logger import Logger, logger
 from ..exceptions.exceptions import *
@@ -30,7 +31,10 @@ class DatabaseProvider:
         "oracle": Oracle,
         "s3": S3,
         "couchbase":Couchbase,
-        "databricks": Databricks
+        "databricks": Databricks,
+        "greenplum": Postgres,
+        "cockroachdb": Postgres,
+        "clickhouse": ClickHouse
     }
 
     @staticmethod

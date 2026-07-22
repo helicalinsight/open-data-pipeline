@@ -80,4 +80,10 @@ DEFAULT_DRIVERS: Dict[str, Dict[str, Any]] = {
         "version_query": "SELECT version()",
         "limit_style": "limit",
     },
+    "greenplum": {
+        "drivername": "greenplum+psycopg2",
+        "default_port": 5432,
+        "version_query": "SELECT VERSION()",
+        "limit_style": "limit",
+    },
 }

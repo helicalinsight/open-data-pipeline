@@ -51,7 +51,8 @@ DatabaseType = Literal[
     "firebird",
     "google_sheets",
     "cockroachdb",
-    "clickhouse"
+    "clickhouse",
+    "greenplum"
 ]
 
 from core.datasource.connector import DataSourceConnector
@@ -572,7 +573,7 @@ class MigrationEngine:
             }
 
             # Add database-specific configs
-            if dest_db_type in ("postgresql", "postgres"):
+            if dest_db_type in ("postgresql", "postgres", "greenplum"):
                 engine_args["executemany_mode"] = "values_plus_batch"
                 engine_args["executemany_batch_page_size"] = 10000
                 engine_args["insertmanyvalues_page_size"] = 10000
@@ -593,7 +594,7 @@ class MigrationEngine:
                 self.logger.info(f"  DuckDB path: {duckdb_path}")
 
             # Create destination based on type with engine_args
-            if dest_db_type in ["postgresql", "postgres"]:
+            if dest_db_type in ["postgresql", "postgres", "greenplum"]:
                 destination = dlt.destinations.sqlalchemy(
                     credentials=dest_conn_string,
                     engine_args=engine_args
@@ -892,7 +893,7 @@ class MigrationEngine:
                 "pool_recycle": dest_pool_recycle,
             }
 
-            if dest_db_type in ("postgresql", "postgres"):
+            if dest_db_type in ("postgresql", "postgres", "greenplum"):
                 engine_args["executemany_mode"] = "values_plus_batch"
                 engine_args["executemany_batch_page_size"] = 10000
                 engine_args["insertmanyvalues_page_size"] = 10000
@@ -905,7 +906,7 @@ class MigrationEngine:
                 duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
                 dest_conn_string = f"duckdb:///{duckdb_path}"
 
-            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb"]:
+            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "greenplum"]:
                 destination = dlt.destinations.sqlalchemy(credentials=dest_conn_string, engine_args=engine_args)
             elif dest_db_type == "snowflake":
                 destination = dlt.destinations.snowflake(dest_conn_string)

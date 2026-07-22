@@ -69,4 +69,4 @@ langchain-anthropic>=0.3.0
 langchain-google-genai>=3.0.0
 sqlalchemy-cockroachdb>=2.0.0
 clickhouse-sqlalchemy>=0.3.0
-clickhouse-driver>=0.2.9
+clickhouse-driver>=0.2.9sqlalchemy-greenplum==0.2.1
