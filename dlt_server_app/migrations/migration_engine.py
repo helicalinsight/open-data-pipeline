@@ -50,7 +50,8 @@ DatabaseType = Literal[
     "sqlite",
     "firebird",
     "google_sheets",
-    "cockroachdb"
+    "cockroachdb",
+    "clickhouse"
 ]
 
 from core.datasource.connector import DataSourceConnector

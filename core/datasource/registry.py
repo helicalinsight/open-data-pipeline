@@ -74,4 +74,10 @@ DEFAULT_DRIVERS: Dict[str, Dict[str, Any]] = {
         "version_query": "SELECT VERSION()",
         "limit_style": "limit",
     },
+    "clickhouse": {
+        "drivername": "clickhouse+http",
+        "default_port": 8123,
+        "version_query": "SELECT version()",
+        "limit_style": "limit",
+    },
 }

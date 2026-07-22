@@ -980,3 +980,82 @@ datasources:
         { "name": "Password","variable": "password", "default": '',"type": "password","category": "input" },
         { "name":"Database","variable":"database", "default":"","type":"string","category":"input"}]
 
+  - driver: clickhouse
+    name: ClickHouse
+    verified: true
+    pooling: true
+    connector_type: sqlalchemy
+    spark: clickhouse-jdbc-0.6.3-all
+    categoryName: Data Warehouse
+    categoryType: sql
+    available: true
+    is_valid_dms_source: true
+    is_valid_dms_destination: true
+    connection_string: {
+      "driver": "clickhouse+http",
+      "username": null,
+      "password": null,
+      "host": null,
+      "port": null,
+      "database": null}
+    description: |
+        # ClickHouse Connector Documentation
+        
+        The ClickHouse Connector allows you to establish a connection between your application and a ClickHouse database. ClickHouse is an open-source column-oriented OLAP database management system designed for real-time analytics on large datasets.
+        
+        ## Required Fields
+        
+        To successfully configure the ClickHouse Connector, you need to provide the following essential information:
+        
+        1. **Host:**
+           - The hostname or IP address of the machine where your ClickHouse server is running.
+        
+        2. **Username:**
+           - The username used to authenticate and access the ClickHouse database. The default ClickHouse user is `default`.
+        
+        3. **Password:**
+           - The password associated with the provided username for authentication. By default, the `default` user has no password.
+        
+        4. **Port:**
+           - The HTTP interface port on which ClickHouse is listening. Default is `8123`.
+        
+        5. **Database:**
+           - The name of the ClickHouse database you want to connect to. The default database is `default`.
+        
+        ## Pooling Options
+        
+        **Pooling options for ClickHouse:**
+        
+        **`pool_size`:**
+        - Specifies the number of connections to maintain in the pool. Default is 5.
+        
+        **`max_overflow`:**
+        - Controls the number of connections that can be created beyond the pool size. Default is 10.
+        
+        **`pool_timeout`:**
+        - Defines the number of seconds to wait before giving up on getting a connection from the pool. Default is 30 seconds.
+        
+        **`pool_recycle`:**
+        - Determines the number of seconds after which a connection will be recycled. This helps to prevent potential connection leaks. Default is -1 (no recycling).
+        
+        **`poolclass`:**
+        - Allows you to specify a custom pool class. The default pool class is `QueuePool`.
+        
+        **Metadata Configurations:**
+        
+        **`aod_schema`:**
+        - Allows you to specify which `schema` to choose in ClickHouse. E.g `{"aod_schema": ["schema1"]}`.
+        
+        **`aod_table`:**
+        - Allows you to specify which `tables` to target in ClickHouse. E.g `{"aod_table": ["table1", "table2"]}`.
+        
+        For more detailed information on these parameters, refer to the [SQLAlchemy Pooling Documentation](https://docs.sqlalchemy.org/en/20/core/pooling.html).
+        
+        **Official Documentation:** [ClickHouse Documentation](https://clickhouse.com/docs)
+
+    parameters:
+      basic_auth: [{ "name":"Host","variable":"host", "default":"localhost","type":"string","category":"input"},
+        { "name":"Port","variable":"port", "default":8123,"type":"int","category":"input"},
+        { "name":"Username","variable":"username", "default":"default","type":"string","category":"input"},
+        { "name": "Password","variable": "password", "default": '',"type": "password","category": "input" },
+        { "name":"Database","variable":"database", "default":"default","type":"string","category":"input"}]

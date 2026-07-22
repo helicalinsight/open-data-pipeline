@@ -1,6 +1,6 @@
 
 # DLT Core (using latest version)
-dlt[snowflake,s3,postgres,sqlalchemy]>=1.14.0,<2
+dlt[snowflake,s3,postgres,sqlalchemy,clickhouse]>=1.14.0,<2
 sqlglot==25.15.0
 sqlalchemy==2.0.31
 duckdb==0.10.2
@@ -48,3 +48,5 @@ packaging==23.2
 
 protobuf==6.32.0
 sqlalchemy-cockroachdb>=2.0.0
+clickhouse-sqlalchemy>=0.3.0
+clickhouse-driver>=0.2.9
