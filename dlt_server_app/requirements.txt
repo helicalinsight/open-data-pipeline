@@ -29,7 +29,7 @@ pandas==2.1.2
 numpy==1.26.1
 python-dotenv==1.0.1
 requests==2.31.0
-pyarrow==15.0.0
+pyarrow>=16.0.0
 openpyxl==3.1.2
 
 # --- Logging / monitoring ---
