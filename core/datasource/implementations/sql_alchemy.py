@@ -457,7 +457,7 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
                             t for t in table_names if t.lower() in selected_tables
                         ]
 
-                    if db_type in ("snowflake", "databricks"):
+                    if db_type in ("snowflake", "databricks", "clickhouse"):
                         for table_name in table_names:
                             schema_info["children"].append(
                                 {
