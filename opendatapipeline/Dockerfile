@@ -2,8 +2,7 @@ FROM python:3.10.12-slim
 
 # Env variable for Oracle client libraries
 ENV ORACLE_HOME=/opt/oracle/instantclient
-ENV IBM_DB_HOME=/opt/ibm/clidriver
-ENV LD_LIBRARY_PATH=$IBM_DB_HOME/lib:$ORACLE_HOME
+ENV LD_LIBRARY_PATH=$ORACLE_HOME
 ENV PATH=$ORACLE_HOME:$PATH
 
 # Install dependencies
@@ -21,13 +20,6 @@ RUN apt-get update && apt-get install -y curl \
     && rm instantclient-basic-linux.x64.zip \
     && a=`ls -1 /opt/oracle | grep "instantclient_"` \
     && ln -s /opt/oracle/$a /opt/oracle/instantclient
-
-# Download and install IBM Db2 clidriver (required by ibm_db Python package)
-RUN curl -L -o /tmp/clidriver.tar.gz \
-      https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/linuxx64_odbc_cli.tar.gz \
-    && mkdir -p /opt/ibm \
-    && tar -xzf /tmp/clidriver.tar.gz -C /opt/ibm \
-    && rm /tmp/clidriver.tar.gz
 
 # Download and install ODBC driver
 # 1. Install prerequisites

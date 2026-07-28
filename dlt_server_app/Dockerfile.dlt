@@ -18,8 +18,7 @@ RUN if [ ! -f /usr/lib/x86_64-linux-gnu/libaio.so.1 ] && [ -f /usr/lib/x86_64-li
 
 # Env variables for Oracle client libraries
 ENV ORACLE_HOME=/opt/oracle/instantclient
-ENV IBM_DB_HOME=/opt/ibm/clidriver
-ENV LD_LIBRARY_PATH=$IBM_DB_HOME/lib:$ORACLE_HOME
+ENV LD_LIBRARY_PATH=$ORACLE_HOME
 ENV PATH=$ORACLE_HOME:$PATH
 
 # Install firebird client
@@ -39,13 +38,6 @@ RUN curl -L -o instantclient-basic-linux.x64.zip https://download.oracle.com/otn
     && rm instantclient-basic-linux.x64.zip \
     && a=`ls -1 /opt/oracle | grep "instantclient_"` \
     && ln -s /opt/oracle/$a /opt/oracle/instantclient
-
-# Download and install IBM Db2 clidriver (required by ibm_db Python package)
-RUN curl -L -o /tmp/clidriver.tar.gz \
-      https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/linuxx64_odbc_cli.tar.gz \
-    && mkdir -p /opt/ibm \
-    && tar -xzf /tmp/clidriver.tar.gz -C /opt/ibm \
-    && rm /tmp/clidriver.tar.gz
 
 ## INSTALL MS SQL ODBC REQUIREMENTS
 # Download and install ODBC driver

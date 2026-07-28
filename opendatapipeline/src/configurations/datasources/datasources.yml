@@ -230,7 +230,7 @@ datasources:
 
         ## Runtime Requirements
 
-        The IBM Data Server Driver Package (clidriver) must be installed in the runtime environment. The application Docker image includes clidriver setup for container deployments.
+        Container deployments install the `ibm_db` Python driver via pip; the prebuilt wheel bundles the IBM Data Server Driver (clidriver). No separate clidriver install is required in the Docker image.
 
         ## Pooling Options
 
