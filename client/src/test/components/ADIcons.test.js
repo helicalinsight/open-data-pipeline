@@ -27,6 +27,7 @@ const customIconArray = [
   "Astra",
   "MySQL",
   "Postgres",
+  "IBM Db2",
   "Apache Drill",
   "Snowflake",
   "Google BigQuery",

@@ -45,12 +45,14 @@ import {
   CockroachDBSVG,
   ClickHouseSVG,
   GreenplumSVG,
+  Db2SVG,
 } from "./custom-svg";
 import { excelTypeExtenstions } from "../../constants/appConstants";
 
 const CockroachDBIcon = (props) => <Icon component={CockroachDBSVG} {...props} />;
 const ClickHouseIcon = (props) => <Icon component={ClickHouseSVG} {...props} />;
 const GreenplumIcon = (props) => <Icon component={GreenplumSVG} {...props} />;
+const Db2Icon = (props) => <Icon component={Db2SVG} {...props} />;
 const AskDataIcon = (props) => <Icon component={AskData} {...props} />;
 const CsvIcon = (props) => <Icon component={CsvSvg} {...props} />;
 const ExcelIcon = (props) => <Icon component={Excel} {...props} />;
@@ -165,6 +167,8 @@ const CustomIcon = (props) => {
       return <ClickHouseIcon {...props} />;
     case "Greenplum":
       return <GreenplumIcon {...props} />;
+    case "IBM Db2":
+      return <Db2Icon {...props} />;
     case "Postgres":
       return <PostgreSqlIcon />;
     case "Amazon Redshift":

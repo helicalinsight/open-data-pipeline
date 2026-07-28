@@ -186,6 +186,88 @@ datasources:
                    { "name": "Password","variable": "password", "default": '',"type": "password","category": "input" },
         { "name":"Database","variable":"database", "default":"","type":"string","category":"input"}]
 
+  - driver: db2
+    name: IBM Db2
+    verified: false
+    pooling: true
+    connector_type: sqlalchemy
+    spark: jcc-11.5.9.0
+    categoryName: RDBMS
+    categoryType: sql
+    available: true
+    is_valid_dms_source: true
+    is_valid_dms_destination: true
+    connection_string: {
+      "driver": "db2+ibm_db",
+      "username": None,
+      "password": None,
+      "host": None,
+      "port": None,
+      "database": None}
+    description: |
+        # IBM Db2 Connector Documentation
+
+        The IBM Db2 Connector allows you to establish a connection between your application and an IBM Db2 LUW or Db2 on Cloud database. This connector supports standard host/port/database authentication for Db2 11.5+.
+
+        ## Required Fields
+
+        To successfully configure the IBM Db2 Connector, you need to provide the following essential information:
+
+        1. **Host:**
+           - The hostname or IP address of the machine where your Db2 database is hosted.
+
+        2. **Username:**
+           - The username used to authenticate and access the Db2 database (e.g. `db2inst1`).
+
+        3. **Password:**
+           - The password associated with the provided username for authentication.
+
+        4. **Port:**
+           - The port number on which the Db2 database is listening for connections (default: 50000).
+
+        5. **Database:**
+           - The name of the Db2 database you want to connect to.
+
+        ## Runtime Requirements
+
+        The IBM Data Server Driver Package (clidriver) must be installed in the runtime environment. The application Docker image includes clidriver setup for container deployments.
+
+        ## Pooling Options
+
+         **Pooling options for IBM Db2:**
+
+         **`pool_size`:**
+         - Specifies the number of connections to maintain in the pool. Default is 5.
+
+         **`max_overflow`:**
+         - Controls the number of connections that can be created beyond the pool size. Default is 10.
+
+         **`pool_timeout`:**
+         - Defines the number of seconds to wait before giving up on getting a connection from the pool. Default is 30 seconds.
+
+         **`pool_recycle`:**
+         - Determines the number of seconds after which a connection will be recycled. Default is -1 (no recycling).
+
+         **`poolclass`:**
+         - Allows you to specify a custom pool class. The default pool class is `QueuePool`.
+
+         **Metadata Configurations:**
+
+         **`aod_schema`:**
+         - Allows you to specify which `schema` to choose in Db2. This helps make listing catalog faster. E.g `{"aod_schema": ["schema1"]}`.
+
+         **`aod_table`:**
+         - Allows you to specify which `tables` to target in Db2. Only tables present in the database and in aod_table would show up in catalog. E.g `{"aod_table": ["table1", "table2"]}`.
+
+         For more detailed information on these parameters, refer to the [SQLAlchemy Pooling Documentation](https://docs.sqlalchemy.org/en/20/core/pooling.html).
+
+    parameters:
+      basic_auth: [{ "name":"Host","variable":"host", "default":"localhost","type":"string","category":"input"},
+        { "name":"Port","variable":"port", "default":50000,"type":"int","category":"input"},
+                   { "name":"Username","variable":"username", "default":'',"type":"string","category":"input"},
+                   { "name": "Password","variable": "password", "default": '',"type": "password","category": "input" },
+        { "name":"Database","variable":"database", "default":"","type":"string","category":"input"}]
+
   - driver: snowflake
     name: Snowflake
     verified: true

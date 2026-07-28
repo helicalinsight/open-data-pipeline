@@ -368,6 +368,7 @@ class PackageUtils:
                 "s3": "org.apache.hadoop:hadoop-aws:3.3.3,com.amazonaws:aws-java-sdk-bundle:1.12.262",
                 "couchbase-spark-connector": "com.couchbase.client:spark-connector_2.12:3.3.6",
                 "databricks-jdbc": "com.databricks:databricks-jdbc:2.7.3",
+                "db2": "com.ibm.db2:jcc:11.5.9.0",
             }
         }
         if subtype:

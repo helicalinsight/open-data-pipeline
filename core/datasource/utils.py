@@ -275,6 +275,8 @@ class CreateStrings:
                 schema, table = catalog.split(".")
                 catalog_value = f'"{schema.lower()}"."{table.upper()}"'
                 return f"SELECT {col} FROM {catalog_value} FETCH FIRST {num_rows} ROWS ONLY"
+            elif limit_style == "fetch_first_simple":
+                return f"SELECT {col} FROM {catalog} FETCH FIRST {num_rows} ROWS ONLY"
             else:
                 # "limit" — standard SQL (MySQL, Postgres, Snowflake, CockroachDB, etc.)
                 return f"SELECT {col} FROM {catalog} LIMIT {num_rows}"

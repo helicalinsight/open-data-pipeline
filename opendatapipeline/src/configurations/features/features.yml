@@ -37,6 +37,7 @@ admin:
     - cassandra
     - firebird
     - oracle
+    - db2
     - ms_sql_server
     - google_sheets
     - s3

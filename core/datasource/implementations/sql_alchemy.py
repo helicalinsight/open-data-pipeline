@@ -2,7 +2,7 @@
 Core SqlAlchemy data-source connector.
 
 Handles all SQLAlchemy-backed databases: PostgreSQL, MySQL, Snowflake,
-Oracle, MS SQL Server, Firebird, and Databricks.
+Oracle, MS SQL Server, Firebird, Db2, and Databricks.
 """
 
 import copy
@@ -38,7 +38,7 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
     SQLAlchemy-based connector supporting multiple RDBMS dialects.
 
     Covers: postgres, mysql, snowflake, oracle, ms_sql_server, firebird,
-    and databricks.
+    db2, and databricks.
 
     All ``opendatapipeline``-specific imports have been removed.  The class uses
     ``DEFAULT_DRIVERS`` for dialect resolution, standard ``logging`` for

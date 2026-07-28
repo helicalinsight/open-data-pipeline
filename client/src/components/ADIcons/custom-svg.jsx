@@ -2061,3 +2061,10 @@ export const GreenplumSVG = () => (
     <text x="12" y="16" fontSize="10" fontWeight="bold" textAnchor="middle" fill="#FFFFFF">GP</text>
   </svg>
 );
+
+export const Db2SVG = () => (
+  <svg viewBox="0 0 24 24" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="20" height="20" rx="4" fill="#0530AD"/>
+    <text x="12" y="16" fontSize="9" fontWeight="bold" textAnchor="middle" fill="#FFFFFF">DB2</text>
+  </svg>
+);

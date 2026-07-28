@@ -52,7 +52,8 @@ DatabaseType = Literal[
     "google_sheets",
     "cockroachdb",
     "clickhouse",
-    "greenplum"
+    "greenplum",
+    "db2"
 ]
 
 from core.datasource.connector import DataSourceConnector
@@ -600,7 +601,7 @@ class MigrationEngine:
                     engine_args=engine_args
                 )
                 self.logger.info(f"Using SQLAlchemy destination for {dest_db_type}")
-            elif dest_db_type in ["mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb"]:
+            elif dest_db_type in ["mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "db2"]:
                 destination = dlt.destinations.sqlalchemy(
                     credentials=dest_conn_string,
                     engine_args=engine_args
@@ -906,7 +907,7 @@ class MigrationEngine:
                 duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
                 dest_conn_string = f"duckdb:///{duckdb_path}"
 
-            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "greenplum"]:
+            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "greenplum", "db2"]:
                 destination = dlt.destinations.sqlalchemy(credentials=dest_conn_string, engine_args=engine_args)
             elif dest_db_type == "snowflake":
                 destination = dlt.destinations.snowflake(dest_conn_string)
