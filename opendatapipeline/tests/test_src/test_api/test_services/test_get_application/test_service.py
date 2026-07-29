@@ -27,7 +27,7 @@ class TestApplicationService(unittest.TestCase):
                     write_concern=wc_majority,
                     read_preference=ReadPreference.PRIMARY,)
         expected_code = 200
-        expected_configuration= {'role': 'admin', 'chat': ['jobs', 'create', 'schedule'], 'job': ['history', 'datapreview', 'reset', 'load', 'trigger', 'undo', 'yaml', 'ace'], 'datasources': ['flat_files', 'redshift', 'mysql', 'snowflake', 'postgres', 'astra', 'cassandra', 'firebird', 'oracle', 'db2', 'ms_sql_server', 'google_sheets', 's3','couchbase', 'databricks']}
+        expected_configuration= {'role': 'admin', 'chat': ['jobs', 'create', 'schedule'], 'job': ['history', 'datapreview', 'reset', 'load', 'trigger', 'undo', 'yaml', 'ace'], 'datasources': ['flat_files', 'redshift', 'mysql', 'snowflake', 'postgres', 'astra', 'cassandra', 'firebird', 'oracle', 'db2', 'ms_sql_server', 'google_sheets', 's3','couchbase', 'databricks', 'clickhouse', 'cockroachdb', 'greenplum']}
         #expected_output = {'success': True, 'configuration': {'role': 'admin', 'chat': ['jobs', 'create', 'schedule'], 'job': ['histroy', 'dataPreview', 'reset', 'load', 'trigger', 'undo', 'redo'], 'datasources': ['flat_files', 'redshift', 'mysql', 'snowflake', 'postgres', 'astra', 'cassandra', 'firebird', 'oracle', 'ms_sql_server']}, 'msg': 'Application Configurations Fetched Successfully!'}
         self.assertTrue(response['success'])
         self.assertEqual(response['configuration'], expected_configuration)
