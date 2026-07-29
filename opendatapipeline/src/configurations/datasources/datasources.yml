@@ -188,7 +188,7 @@ datasources:
 
   - driver: db2
     name: IBM Db2
-    verified: false
+    verified: true
     pooling: true
     connector_type: sqlalchemy
     spark: jcc-11.5.9.0

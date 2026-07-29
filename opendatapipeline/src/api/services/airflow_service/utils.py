@@ -161,9 +161,14 @@ class ExportPipeline:
     def get_file_object(self, chat_files, parameters):
         if chat_files is None or chat_files == []:
             return {}
+        if parameters is None or parameters == {}:
+            return {}
         for item in chat_files:
+            if item is None:
+                continue
             if item.get("alias") == parameters.get("table_name") or item.get("alias") == parameters.get("file_name") or item.get("source_id") == parameters.get("source_id"):
                 return item
+        return {}
 
     def prepare_schedule_data(
                 self,job_id,user_id,schedule_interval,advanced_scheduling, pipeline, config,

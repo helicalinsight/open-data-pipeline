@@ -43,6 +43,9 @@ admin:
     - s3
     - couchbase
     - databricks
+    - clickhouse
+    - cockroachdb
+    - greenplum
 
 editor_configurations:
   yaml:
