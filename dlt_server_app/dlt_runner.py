@@ -21,7 +21,7 @@ from dlt_server.configurations.mongo_to_yaml_translator import MongoToYamlTransl
 from dlt_server.configurations.prepare_connection_id import PrepareConnectionId
 from dlt_server.configurations.configuration import Configuration
 from dlt_server.configurations.replace_connections import ReplaceConnections
-from dlt_server.configurations.baseConfig.config import localDirectory
+# Removed legacy localDirectory import
 from dlt_server.exceptions.exceptions import MainException
 from dlt_server.configurations.mongo_to_yaml_translator import mongo_audit_runs, mongo_audit_usage
 
@@ -265,7 +265,10 @@ class DLTRunner:
             self.logger.debug(f"connection_id_dict: {connection_id_dict}")
 
             # Create DLT engine instances
-            file_ops: DltReadOrWriteFiles = create_file_operations("dlt", self.user_id, localDirectory._path)
+            # Use BASE_DIR_STORAGE environment variable, defaulting to /hadoop_local
+            base_dir = os.getenv("BASE_DIR_STORAGE", "/hadoop_local")
+            upload_dir = os.path.join(base_dir, "upload")
+            file_ops: DltReadOrWriteFiles = create_file_operations("dlt", self.user_id, upload_dir)
             df_ops: DltDataframeInformation = create_dataframe_operations("dlt", {})
 
             # Build tracker 
