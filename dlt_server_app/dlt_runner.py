@@ -267,8 +267,7 @@ class DLTRunner:
             # Create DLT engine instances
             # Use BASE_DIR_STORAGE environment variable, defaulting to /hadoop_local
             base_dir = os.getenv("BASE_DIR_STORAGE", "/hadoop_local")
-            upload_dir = os.path.join(base_dir, "upload")
-            file_ops: DltReadOrWriteFiles = create_file_operations("dlt", self.user_id, upload_dir)
+            file_ops: DltReadOrWriteFiles = create_file_operations("dlt", self.user_id, base_dir)
             df_ops: DltDataframeInformation = create_dataframe_operations("dlt", {})
 
             # Build tracker 
