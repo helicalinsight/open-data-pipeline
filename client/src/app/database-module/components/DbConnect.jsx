@@ -134,7 +134,7 @@ const DbConnect = (props) => {
               tabBarExtraContent={{
                 right: (
                   <div style={{ display: "flex", alignItems: "center" }}>
-                    <CustomIcon name={selectedDatasource?.name} />
+                    <CustomIcon name={selectedDatasource?.name} svgIcon={selectedDatasource?.svg_icon} />
                   </div>
                 ),
               }}

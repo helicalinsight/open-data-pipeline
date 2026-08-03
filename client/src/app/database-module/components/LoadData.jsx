@@ -46,7 +46,7 @@ const LoadData = (props) => {
         <div className="load-header-continer dFlex justifyBetween alignCenter margin-left">
           <Space>
             <div className="datasource-img" data-testid="datasource-img-id">
-              <CustomIcon name={selectedDatasource.name} />
+              <CustomIcon name={selectedDatasource.name} svgIcon={selectedDatasource.svg_icon} />
             </div>
             <span
               className="selected-db-header"

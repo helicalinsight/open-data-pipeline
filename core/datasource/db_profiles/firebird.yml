@@ -1,0 +1,11 @@
+drivername: firebird+firebird
+default_port: 3050
+version_query: SELECT rdb$get_context('SYSTEM', 'ENGINE_VERSION') FROM rdb$database;
+limit_style: first
+metadata:
+  schema_less: true
+dms:
+  force_null_schema: true
+spark:
+  jars:
+  - org.firebirdsql.jdbc:jaybird:5.0.4.java11

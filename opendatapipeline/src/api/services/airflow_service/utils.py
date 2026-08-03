@@ -364,20 +364,22 @@ class PackageUtils:
                 "xlsx": "com.crealytics:spark-excel_2.12:0.13.5",
                 "astra": "com.datastax.spark:spark-cassandra-connector_2.12:3.3.0",
                 "cassandra": "com.datastax.spark:spark-cassandra-connector_2.12:3.3.0",
-                "firebird": "org.firebirdsql.jdbc:jaybird:5.0.4.java11",
-                "mysql": "mysql:mysql-connector-java:8.0.13",
-                "postgres": "org.postgresql:postgresql:42.7.1",
-                "redshift": "com.amazon.redshift:redshift-jdbc42:2.1.0.26",
-                "snowflake": "net.snowflake:snowflake-jdbc:3.13.30,net.snowflake:spark-snowflake_2.12:2.12.0-spark_3.3",
-                "oracle": "com.oracle.database.jdbc:ojdbc8:19.8.0.0",
                 "s3": "org.apache.hadoop:hadoop-aws:3.3.3,com.amazonaws:aws-java-sdk-bundle:1.12.262",
                 "couchbase-spark-connector": "com.couchbase.client:spark-connector_2.12:3.3.6",
-                "databricks-jdbc": "com.databricks:databricks-jdbc:2.7.3",
-                "db2": "com.ibm.db2:jcc:11.5.9.0",
+                # The remaining relational databases are dynamically loaded from DB_PROFILES
             }
         }
-        if subtype:
+        if type == "datasource" and subtype:
+            # Try to resolve via DB_PROFILES first
+            try:
+                from core.datasource.registry import DB_PROFILES
+                profile = DB_PROFILES.get(subtype)
+                if profile and "spark" in profile and "jars" in profile["spark"]:
+                    return ",".join(profile["spark"]["jars"])
+            except ImportError:
+                pass
             return packages.get(type, {}).get(subtype)
+            
         return packages.get(type)
 
 

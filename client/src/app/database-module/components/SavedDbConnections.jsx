@@ -66,6 +66,7 @@ const SavedDbConnections = (props) => {
   const savedConnections = useSelector(
     (state) => state.database.savedConnections,
   );
+  const datasources = useSelector((state) => state.database.datasources) || [];
   const savedConnApiStatus = useSelector(
     (state) => state.database.savedConnApiStatus,
   );
@@ -271,10 +272,11 @@ const SavedDbConnections = (props) => {
       ellipsis: true,
       render: (text, record) => {
         const iconName = removeFirstDot(record.fileType);
+        const ds = datasources.find(d => d.name === iconName);
         return (
           <Space>
             {iconName && (
-              <CustomIcon name={iconName} style={{ fontSize: "20px" }} />
+              <CustomIcon name={iconName} svgIcon={ds?.svg_icon} style={{ fontSize: "20px" }} />
             )}
             <span>{text}</span>
           </Space>

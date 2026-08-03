@@ -1,0 +1,7 @@
+drivername: cockroachdb
+default_port: 26257
+version_query: SELECT VERSION()
+limit_style: limit
+spark:
+  jars:
+  - org.postgresql:postgresql:42.7.1

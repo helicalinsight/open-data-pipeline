@@ -57,6 +57,7 @@ DatabaseType = Literal[
 ]
 
 from core.datasource.connector import DataSourceConnector
+from core.datasource.registry import DB_PROFILES
 
 # ------------------------------------------------------------------------------
 # Migration Engine
@@ -85,13 +86,20 @@ class MigrationEngine:
         return f"{db_type}:{connection.get('host')}:{connection.get('port')}:{connection.get('database')}:{connection.get('username')}"
 
     def _normalize_db_type(self, db_type: str) -> str:
+        """Map database type aliases to their canonical profile names.
+
+        The alias mapping is derived from ``dms.type_aliases`` in each
+        database profile, so adding a new alias only requires editing the
+        profile YAML.
+        """
         db_type = str(db_type).lower()
-        mapping = {
-            "postgresql": "postgres",
-            "mssql": "ms_sql_server",
-            "sqlserver": "ms_sql_server"
-        }
-        return mapping.get(db_type, db_type)
+        return self._ALIAS_MAP.get(db_type, db_type)
+
+    # Build alias map once from profiles
+    _ALIAS_MAP: Dict[str, str] = {}
+    for _canonical, _profile in DB_PROFILES.items():
+        for _alias in _profile.get("dms", {}).get("type_aliases", []):
+            _ALIAS_MAP[_alias] = _canonical
 
     def _sa_engine(self, connection: Dict[str, Any], role: str = "src"):
         """Build or reuse a pooled SQLAlchemy engine for source queries"""
@@ -150,17 +158,27 @@ class MigrationEngine:
         return conn_string
 
     def _validate_connection(self, connection: Dict[str, Any], name: str):
+        """Validate connection details have all required fields.
+
+        Required fields are read from the database profile's
+        ``dms.required_fields``.  If the profile doesn't specify them,
+        a sensible default set is used.
+        """
         db_type = connection.get("db_type", "postgresql").lower()
         common_required = ["db_type"]
-        # Default required parameters for standard RDBMS (Postgres, MySQL, SQL Server, CockroachDB, etc.)
+
+        # Default required parameters for standard RDBMS
         default_required = ["host", "port", "database", "username", "password"]
-        db_specific_required = {
-            "oracle":      ["host", "port", "username", "password"],
-            "bigquery":    ["project_id", "dataset"],
-            "duckdb":      ["database"],
-            "sqlite":      ["database"],
-        }
-        required = common_required + db_specific_required.get(db_type, default_required)
+
+        # Check profile for db-specific required fields
+        profile = DB_PROFILES.get(db_type, {})
+        profile_required = profile.get("dms", {}).get("required_fields")
+
+        if profile_required is not None:
+            required = common_required + profile_required
+        else:
+            required = common_required + default_required
+
         missing = [field for field in required if field not in connection or not connection[field]]
         if missing:
             raise ValueError(f"Missing required fields in {name} for {db_type}: {missing}")
@@ -186,6 +204,118 @@ class MigrationEngine:
             data_dir = '/app/data'
             self.logger.info(f"  Using default data directory: {data_dir}")
             return data_dir
+
+    # ---------- Shared DLT destination helpers ----------
+
+    def _build_dest_engine_args(
+        self,
+        dest_db_type: str,
+        pool_size: int = 20,
+        max_overflow: int = 40,
+        pool_timeout: int = 30,
+        pool_recycle: int = 1800,
+    ) -> Dict[str, Any]:
+        """Build destination engine_args with db-specific optimizations.
+
+        Centralizes the pool configuration and per-database tweaks that
+        were previously duplicated between ``migrate()`` and
+        ``migrate_files()``.
+        """
+        engine_args: Dict[str, Any] = {
+            "pool_size": pool_size,
+            "max_overflow": max_overflow,
+            "pool_timeout": pool_timeout,
+            "pool_pre_ping": True,
+            "pool_recycle": pool_recycle,
+        }
+
+        # Merge profile-driven destination engine args
+        profile = DB_PROFILES.get(dest_db_type, {})
+        dest_extra = profile.get("dms", {}).get("dest_engine_args", {})
+        for k, v in dest_extra.items():
+            engine_args.setdefault(k, v)
+
+        # Database-specific destination configs (legacy fallback for unmapped aliases)
+        if dest_db_type in ("postgresql", "postgres", "greenplum"):
+            engine_args.setdefault("executemany_mode", "values_plus_batch")
+            engine_args.setdefault("executemany_batch_page_size", 10000)
+            engine_args.setdefault("insertmanyvalues_page_size", 10000)
+
+        if dest_db_type in ("mssql", "sqlserver", "ms_sql_server"):
+            engine_args.setdefault("fast_executemany", True)
+
+        self.logger.info(
+            f"Destination engine_args: pool_size={pool_size}, "
+            f"max_overflow={max_overflow}"
+        )
+        return engine_args
+
+    def _resolve_dest_conn_string(
+        self,
+        dest_db_type: str,
+        dest_conn_string: str,
+        destination_schema: str,
+    ) -> str:
+        """Resolve final destination connection string.
+
+        Handles DuckDB file-path override and any other destination-specific
+        connection string adjustments.
+        """
+        if dest_db_type == "duckdb":
+            data_dir = self._determine_data_dir()
+            duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
+            dest_conn_string = f"duckdb:///{duckdb_path}"
+            self.logger.info(f"  DuckDB path: {duckdb_path}")
+        return dest_conn_string
+
+    def _create_dlt_destination(
+        self,
+        dest_db_type: str,
+        dest_conn_string: str,
+        engine_args: Dict[str, Any],
+    ):
+        """Create the appropriate DLT destination based on database type.
+
+        The routing decision is driven by ``dms.dlt_destination`` in the
+        database profile.  Databases with ``"native"`` use their dedicated
+        DLT driver; all others use ``dlt.destinations.sqlalchemy()``.
+        """
+        profile = DB_PROFILES.get(dest_db_type, {})
+        dlt_dest_type = profile.get("dms", {}).get("dlt_destination", "sqlalchemy")
+
+        if dlt_dest_type == "native" and hasattr(dlt.destinations, dest_db_type):
+            dest_fn = getattr(dlt.destinations, dest_db_type)
+            destination = dest_fn(dest_conn_string)
+            self.logger.info(f"Using native {dest_db_type} destination")
+        else:
+            destination = dlt.destinations.sqlalchemy(
+                credentials=dest_conn_string,
+                engine_args=engine_args,
+            )
+            self.logger.info(f"Using SQLAlchemy destination for {dest_db_type}")
+
+        return destination
+
+    def _resolve_pipelines_dir(
+        self, pipelines_dir: Optional[str] = None
+    ) -> str:
+        """Resolve pipelines_dir: parameter > env var > auto-detect."""
+        if pipelines_dir is not None:
+            self.logger.info(f"Using provided pipelines_dir: {pipelines_dir}")
+            return pipelines_dir
+
+        pipelines_dir = os.getenv('DLT_DATA_DIR')
+        if pipelines_dir is not None:
+            self.logger.info(f"Using env DLT_DATA_DIR: {pipelines_dir}")
+            return pipelines_dir
+
+        if os.path.exists('/opt/airflow/dlt/dlt_state'):
+            pipelines_dir = '/opt/airflow/dlt/dlt_state'
+        else:
+            pipelines_dir = '/app/.dlt'
+
+        self.logger.info(f"Using pipelines_dir: {pipelines_dir}")
+        return pipelines_dir
 
     # ---------- AUDIT: Row Counts Extraction ----------
     def _extract_per_table_row_counts(self, pipeline: "dlt.Pipeline") -> dict:
@@ -381,10 +511,12 @@ class MigrationEngine:
             self.logger.info(f"Destination DB: {dest_db_type}")
             self.logger.info("All inputs validated")
 
-            # Force schema to None for schema-less databases
-            if source_db_type in ["firebird", "sqlite"]:
+            # Force schema to None for schema-less databases (from profile)
+            src_profile = DB_PROFILES.get(source_db_type, {})
+            dst_profile = DB_PROFILES.get(dest_db_type, {})
+            if src_profile.get("dms", {}).get("force_null_schema"):
                 source_schema = None
-            if dest_db_type in ["firebird", "sqlite"]:
+            if dst_profile.get("dms", {}).get("force_null_schema"):
                 destination_schema = None
 
             # STEP 2: BUILD CONNECTION STRINGS
@@ -564,84 +696,26 @@ class MigrationEngine:
 
             self.logger.info(f"Step 5: Creating DLT pipeline: {pipeline_name}")
 
-            # Use engine_args parameter (from DLT source code)
-            engine_args = {
-                "pool_size": dest_pool_size,
-                "max_overflow": dest_max_overflow,
-                "pool_timeout": dest_pool_timeout,
-                "pool_pre_ping": True,
-                "pool_recycle": dest_pool_recycle,
-            }
+            engine_args = self._build_dest_engine_args(
+                dest_db_type, dest_pool_size, dest_max_overflow,
+                dest_pool_timeout, dest_pool_recycle,
+            )
 
-            # Add database-specific configs
-            if dest_db_type in ("postgresql", "postgres", "greenplum"):
-                engine_args["executemany_mode"] = "values_plus_batch"
-                engine_args["executemany_batch_page_size"] = 10000
-                engine_args["insertmanyvalues_page_size"] = 10000
+            dest_conn_string = self._resolve_dest_conn_string(
+                dest_db_type, dest_conn_string, destination_schema,
+            )
 
-            if dest_db_type in ("mssql", "sqlserver"):
-                engine_args["fast_executemany"] = True
-            
-            self.logger.info(f"Destination engine_args: pool_size={dest_pool_size}, max_overflow={dest_max_overflow}")
+            destination = self._create_dlt_destination(
+                dest_db_type, dest_conn_string, engine_args,
+            )
 
-            #  Determine data directory for file-based destinations
-            data_dir = self._determine_data_dir()
-
-            #  Handle DuckDB destination path
-            if dest_db_type == "duckdb":
-                # Use determined data directory
-                duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
-                dest_conn_string = f"duckdb:///{duckdb_path}"
-                self.logger.info(f"  DuckDB path: {duckdb_path}")
-
-            # Create destination based on type with engine_args
-            if dest_db_type in ["postgresql", "postgres", "greenplum"]:
-                destination = dlt.destinations.sqlalchemy(
-                    credentials=dest_conn_string,
-                    engine_args=engine_args
-                )
-                self.logger.info(f"Using SQLAlchemy destination for {dest_db_type}")
-            elif dest_db_type in ["mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "db2"]:
-                destination = dlt.destinations.sqlalchemy(
-                    credentials=dest_conn_string,
-                    engine_args=engine_args
-                )
-                self.logger.info(f"Using SQLAlchemy destination for {dest_db_type}")
-            elif dest_db_type == "snowflake":
-                destination = dlt.destinations.snowflake(dest_conn_string)
-                self.logger.info("Using native Snowflake destination")
-            elif dest_db_type == "bigquery":
-                destination = dlt.destinations.bigquery(dest_conn_string)
-                self.logger.info("Using native BigQuery destination")
-            elif dest_db_type == "redshift":
-                destination = dlt.destinations.redshift(dest_conn_string)
-                self.logger.info("Using native Redshift destination")
-            else:
-                destination = dlt.destinations.sqlalchemy(
-                    credentials=dest_conn_string,
-                    engine_args=engine_args
-                )
-                self.logger.info(f"Using SQLAlchemy destination (fallback) for {dest_db_type}")
-            
-            #  EXPLICITLY SET pipelines_dir
-            # Priority: parameter > environment variable > default
-            if pipelines_dir is None:
-                pipelines_dir = os.getenv('DLT_DATA_DIR')
-            
-            if pipelines_dir is None:
-                # Determine based on environment
-                if os.path.exists('/opt/airflow/dlt/dlt_state'):
-                    pipelines_dir = '/opt/airflow/dlt/dlt_state'
-                else:
-                    pipelines_dir = '/app/.dlt'
-            
-            self.logger.info(f"Using pipelines_dir: {pipelines_dir}")
+            pipelines_dir = self._resolve_pipelines_dir(pipelines_dir)
 
             pipeline = dlt.pipeline(
                 pipeline_name=pipeline_name,
                 destination=destination,
                 dataset_name=destination_schema,
-                pipelines_dir=pipelines_dir
+                pipelines_dir=pipelines_dir,
             )
 
             self.logger.info(f"Pipeline created")
@@ -886,51 +960,26 @@ class MigrationEngine:
                 safe_file_name = "".join(x for x in file_name if x.isalnum())
                 pipeline_name = f"migration_file_{safe_file_name}_to_{destination_table}_{timestamp}"
 
-            engine_args = {
-                "pool_size": dest_pool_size,
-                "max_overflow": dest_max_overflow,
-                "pool_timeout": dest_pool_timeout,
-                "pool_pre_ping": True,
-                "pool_recycle": dest_pool_recycle,
-            }
+            engine_args = self._build_dest_engine_args(
+                dest_db_type, dest_pool_size, dest_max_overflow,
+                dest_pool_timeout, dest_pool_recycle,
+            )
 
-            if dest_db_type in ("postgresql", "postgres", "greenplum"):
-                engine_args["executemany_mode"] = "values_plus_batch"
-                engine_args["executemany_batch_page_size"] = 10000
-                engine_args["insertmanyvalues_page_size"] = 10000
+            dest_conn_string = self._resolve_dest_conn_string(
+                dest_db_type, dest_conn_string, destination_schema,
+            )
 
-            if dest_db_type in ("mssql", "sqlserver"):
-                engine_args["fast_executemany"] = True
+            destination = self._create_dlt_destination(
+                dest_db_type, dest_conn_string, engine_args,
+            )
 
-            data_dir = self._determine_data_dir()
-            if dest_db_type == "duckdb":
-                duckdb_path = f"{data_dir}/{destination_schema}.duckdb"
-                dest_conn_string = f"duckdb:///{duckdb_path}"
-
-            if dest_db_type in ["postgresql", "postgres", "mysql", "mssql", "sqlserver", "oracle", "duckdb", "sqlite", "cockroachdb", "greenplum", "db2"]:
-                destination = dlt.destinations.sqlalchemy(credentials=dest_conn_string, engine_args=engine_args)
-            elif dest_db_type == "snowflake":
-                destination = dlt.destinations.snowflake(dest_conn_string)
-            elif dest_db_type == "bigquery":
-                destination = dlt.destinations.bigquery(dest_conn_string)
-            elif dest_db_type == "redshift":
-                destination = dlt.destinations.redshift(dest_conn_string)
-            else:
-                destination = dlt.destinations.sqlalchemy(credentials=dest_conn_string, engine_args=engine_args)
-
-            if pipelines_dir is None:
-                pipelines_dir = os.getenv('DLT_DATA_DIR')
-            if pipelines_dir is None:
-                if os.path.exists('/opt/airflow/dlt/dlt_state'):
-                    pipelines_dir = '/opt/airflow/dlt/dlt_state'
-                else:
-                    pipelines_dir = '/app/.dlt'
+            pipelines_dir = self._resolve_pipelines_dir(pipelines_dir)
 
             pipeline = dlt.pipeline(
                 pipeline_name=pipeline_name,
                 destination=destination,
                 dataset_name=destination_schema,
-                pipelines_dir=pipelines_dir
+                pipelines_dir=pipelines_dir,
             )
 
             info = pipeline.run(source_resource)

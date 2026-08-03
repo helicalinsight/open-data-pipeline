@@ -360,7 +360,7 @@ function DbListing({
                           />
                         )}
                         <div className="db-icon">
-                          <CustomIcon name={item?.name} />
+                          <CustomIcon name={item?.name} svgIcon={item?.svg_icon} />
                         </div>
                         <p className="text-ellipsis">{item?.name}</p>
                       </Card>

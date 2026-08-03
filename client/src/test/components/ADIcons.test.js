@@ -20,18 +20,8 @@ const customIconArray = [
   "linkedIn",
   "github",
   "arrow",
-  "Amazon Redshift",
-  "Flat Files",
   "Mongo db",
-  "Cassandra",
-  "Astra",
-  "MySQL",
-  "Postgres",
-  "IBM Db2",
   "Apache Drill",
-  "Snowflake",
-  "Google BigQuery",
-  "S3",
   "table",
   "default"
 ];
