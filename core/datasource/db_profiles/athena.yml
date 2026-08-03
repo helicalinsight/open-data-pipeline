@@ -1,0 +1,15 @@
+drivername: awsathena+rest
+default_port: 443
+version_query: SELECT 'Athena'
+limit_style: limit
+url_query_params:
+  s3_staging_dir: s3_staging_dir
+  work_group: work_group
+spark:
+  jars: []
+  jdbc:
+    driver: com.simba.athena.jdbc.Driver
+    url_template: jdbc:awsathena://AwsRegion={host};S3OutputLocation={s3_staging_dir};
+    options_mapping:
+      username: UID
+      password: PWD

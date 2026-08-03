@@ -12,3 +12,11 @@ metadata:
 spark:
   jars:
   - com.databricks:databricks-jdbc:2.7.3
+  jdbc:
+    driver: com.databricks.client.jdbc.Driver
+    url_template: jdbc:databricks://{host}:443/
+    options_mapping:
+      access_token: PWD
+      http_path: HTTPPath
+    fixed_options:
+      UID: token

@@ -12,3 +12,9 @@ dms:
 spark:
   jars:
   - com.oracle.database.jdbc:ojdbc8:19.8.0.0
+  jdbc:
+    driver: oracle.jdbc.driver.OracleDriver
+    url_template: jdbc:oracle:thin:@{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

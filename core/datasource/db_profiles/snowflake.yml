@@ -25,3 +25,14 @@ spark:
   jars:
   - net.snowflake:snowflake-jdbc:3.13.30
   - net.snowflake:spark-snowflake_2.12:2.12.0-spark_3.3
+  jdbc:
+    format: net.snowflake.spark.snowflake
+    url_key: sfUrl
+    url_template: jdbc:snowflake://{account}.snowflakecomputing.com/
+    options_mapping:
+      username: sfUser
+      password: sfPassword
+      database: sfDatabase
+      schema: sfSchema
+      warehouse: sfWarehouse
+      role: sfRole

@@ -9,3 +9,9 @@ dms:
 spark:
   jars:
   - org.firebirdsql.jdbc:jaybird:5.0.4.java11
+  jdbc:
+    driver: org.firebirdsql.jdbc.FBDriver
+    url_template: jdbc:firebirdsql://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

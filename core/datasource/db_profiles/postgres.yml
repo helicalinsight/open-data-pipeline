@@ -12,3 +12,9 @@ dms:
 spark:
   jars:
   - org.postgresql:postgresql:42.7.1
+  jdbc:
+    driver: org.postgresql.Driver
+    url_template: jdbc:postgresql://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

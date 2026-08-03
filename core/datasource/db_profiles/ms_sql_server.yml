@@ -18,3 +18,9 @@ dms:
 spark:
   jars:
   - com.microsoft.sqlserver:mssql-jdbc:9.2.1.jre11
+  jdbc:
+    driver: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url_template: jdbc:sqlserver://{host}:{port};databaseName={database}
+    options_mapping:
+      username: user
+      password: password
