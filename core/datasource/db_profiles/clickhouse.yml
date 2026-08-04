@@ -1,0 +1,15 @@
+drivername: clickhouse+http
+default_port: 8123
+version_query: SELECT version()
+limit_style: limit
+metadata:
+  skip_reflect: true
+spark:
+  jars:
+  - ru.yandex.clickhouse:clickhouse-jdbc:0.3.2
+  jdbc:
+    driver: com.clickhouse.jdbc.ClickHouseDriver
+    url_template: jdbc:clickhouse://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

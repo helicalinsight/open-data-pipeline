@@ -172,7 +172,7 @@ const CustomEditor = ({
   const messageData = useSelector((store) => store?.settings?.messageData);
   const scheduleConfig =
     useSelector(
-      (state) => state.chat?.chatList[selectedChat.chat_id]?.scheduleConfig
+      (state) => state.chat?.chatList[selectedChat?.chat_id]?.scheduleConfig
     ) ?? [];
   const selectedDmsChat = useSelector((state) => state.dms?.selectedDmsChat);
   const isDms = isDmsRoute(location.pathname);

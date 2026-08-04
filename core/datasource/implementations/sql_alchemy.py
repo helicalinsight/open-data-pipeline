@@ -2,7 +2,7 @@
 Core SqlAlchemy data-source connector.
 
 Handles all SQLAlchemy-backed databases: PostgreSQL, MySQL, Snowflake,
-Oracle, MS SQL Server, Firebird, and Databricks.
+Oracle, MS SQL Server, Firebird, Db2, and Databricks.
 """
 
 import copy
@@ -29,40 +29,8 @@ DEFAULT_MAX_OVERFLOW = 20
 DEFAULT_POOL_TIMEOUT = 30
 DEFAULT_POOL_RECYCLE = 1800
 
-# Driver mapping — consolidates datasources.yml connection_string drivers
-
-# TODO: instead of duplication in defining drivername, we should consider storing datasources yml at a central place. Since this is core module, we do not want to hard code and access a file stored in opendatapipeline/ module from here.
-DEFAULT_DRIVERS: Dict[str, Dict[str, Any]] = {
-    "postgres": {
-        "drivername": "postgresql+psycopg2",
-        "default_port": 5432,
-    },
-    "mysql": {
-        "drivername": "mysql+mysqlconnector",
-        "default_port": 3306,
-    },
-    "ms_sql_server": {
-        "drivername": "mssql+pyodbc",
-        "driver_name": "ODBC Driver 18 for SQL Server",
-        "default_port": 1433,
-    },
-    "oracle": {
-        "drivername": "oracle+cx_oracle",
-        "default_port": 1521,
-    },
-    "firebird": {
-        "drivername": "firebird+firebird",
-        "default_port": 3050,
-    },
-    "snowflake": {
-        "drivername": "snowflake",
-        "default_port": None,
-    },
-    "databricks": {
-        "drivername": "databricks",
-        "default_port": None,
-    },
-}
+# Driver mapping — consolidated into core.datasource.registry
+from core.datasource.registry import DEFAULT_DRIVERS, DB_PROFILES
 
 
 class SqlAlchemy(DBConnection):  # pragma: no cover
@@ -70,7 +38,7 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
     SQLAlchemy-based connector supporting multiple RDBMS dialects.
 
     Covers: postgres, mysql, snowflake, oracle, ms_sql_server, firebird,
-    and databricks.
+    db2, and databricks.
 
     All ``opendatapipeline``-specific imports have been removed.  The class uses
     ``DEFAULT_DRIVERS`` for dialect resolution, standard ``logging`` for
@@ -87,27 +55,22 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
         """
         Normalise vendor-specific field names into canonical ones.
 
-        E.g. Snowflake sends ``sfUser``/``sfPassword``/``sfAccountIdentifier``
-        and MySQL may use ``user`` instead of ``username``.
+        Uses ``field_aliases`` from the database profile.  E.g. Snowflake
+        sends ``sfUser``/``sfPassword`` which are mapped to
+        ``username``/``password``.
         """
         details = dict(copy.deepcopy(connection_details))
+        profile = DB_PROFILES.get(db_type, {})
 
-        if db_type == "mysql":
-            details.setdefault(
-                "username", details.get("user")
-            )
+        # Apply field aliases from profile
+        for vendor_field, canonical_field in profile.get("field_aliases", {}).items():
+            if details.get(vendor_field) and not details.get(canonical_field):
+                details[canonical_field] = details[vendor_field]
 
-        # Snowflake alternate field names
-        if details.get("sfUser"):
-            details["username"] = details.get("sfUser")
-            details["password"] = details.get("sfPassword")
-            details["host"] = details.get("sfAccountIdentifier")
-            details["database"] = details.get("sfDatabase")
-
+        # Databricks-specific: fixed username + schema→database mapping
         if db_type == "databricks":
             details["username"] = "token"
-            details["password"] = details.get("access_token")
-            details["host"] = details.get("host")
+            details["password"] = details.get("access_token") or details.get("password")
             details["http_path"] = details.get("http_path")
             details["catalog"] = details.get("catalog")
             details["schema"] = details.get("schema")
@@ -122,6 +85,14 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
         Build a ``sqlalchemy.engine.URL`` and any ``connect_args``
         required for the given *db_type*.
 
+        URL construction strategy is driven by ``url_format`` in the
+        database profile:
+
+        - ``"standard"`` — generic host:port/database (default)
+        - ``"account_based"`` — Snowflake-style (host = account identifier)
+        - ``"service_name"`` — Oracle-style (database as service_name query param)
+        - ``"custom"`` — Databricks (fully bespoke URL construction)
+
         Returns:
             (url, connect_args) tuple.
         """
@@ -132,9 +103,12 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
                 f"Supported: {sorted(DEFAULT_DRIVERS.keys())}"
             )
 
+        profile = DB_PROFILES.get(db_type, {})
+        url_format = profile.get("url_format", "standard")
         connect_args: Dict[str, Any] = {}
 
-        if db_type == "databricks":
+        if url_format == "custom" and db_type == "databricks":
+            # Databricks: bespoke URL with http_path, catalog, schema as query params
             query_params = {}
             if details.get("http_path"):
                 query_params["http_path"] = details["http_path"]
@@ -152,48 +126,51 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
                 query=query_params
             )
 
-        elif db_type == "oracle":
+        elif url_format == "service_name":
+            # Oracle-style: database as service_name query param
             url = URL.create(
                 drivername=driver_info["drivername"],
                 username=details["username"],
                 password=details["password"],
                 host=details["host"],
                 port=details.get("port", driver_info["default_port"]),
-                database=None,  # SID not used — newer Oracle uses service_name
+                database=None,
                 query={"service_name": details["database"]},
             )
 
-        elif db_type == "snowflake":
-            # Snowflake uses account-based URL (host = account identifier)
+        elif url_format == "account_based":
+            # Snowflake-style: host is account identifier, extra params as query
             account = details.get("account") or details.get("host")
+            # Build query params from profile url_query_params
+            query_params = {}
+            for query_key, detail_key in profile.get("url_query_params", {}).items():
+                val = details.get(detail_key)
+                if val:
+                    query_params[query_key] = val
+
             url = URL.create(
-                drivername="snowflake",
+                drivername=driver_info["drivername"],
                 username=details["username"],
                 password=details["password"],
                 host=account,
                 database=details.get("database"),
-                query={
-                    k: v
-                    for k, v in {
-                        "warehouse": details.get("warehouse"),
-                        "schema": details.get("schema"),
-                        "role": details.get("role"),
-                    }.items()
-                    if v
-                },
+                query=query_params,
             )
 
         else:
-            # Standard RDBMS: postgres, mysql, firebird, ms_sql_server
+            # Standard RDBMS: postgres, mysql, firebird, ms_sql_server, etc.
             drivername = driver_info["drivername"]
             query: Dict[str, str] = {}
 
-            # Handle ODBC driver for MS SQL
-            odbc_driver = details.get("driver_name") or driver_info.get("driver_name")
-            if odbc_driver:
-                query["driver"] = odbc_driver
-            if db_type == "ms_sql_server":
-                query["TrustServerCertificate"] = "yes"
+            # Add profile-driven query params (e.g. ODBC driver name for MSSQL)
+            for query_key, detail_key in profile.get("url_query_params", {}).items():
+                val = details.get(detail_key) or driver_info.get(detail_key)
+                if val:
+                    query[query_key] = val
+
+            # Add profile-driven literal query params (e.g. TrustServerCertificate=yes)
+            for lit_key, lit_val in profile.get("url_query_literals", {}).items():
+                query[lit_key] = lit_val
 
             url = URL.create(
                 drivername=drivername,
@@ -243,6 +220,19 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
 
         return resolved
 
+    def _execute_pre_query_commands(
+        self, connection, connection_details: Dict[str, Any], db_type: str
+    ) -> None:
+        """Execute profile-defined pre-query commands (e.g. USE WAREHOUSE)."""
+        profile = DB_PROFILES.get(db_type, {})
+        for cmd in profile.get("pre_query_commands", []):
+            field_val = connection_details.get(cmd["required_field"])
+            if not field_val:
+                raise DataSourceException(cmd["error_message"])
+            connection.execute(
+                text(cmd["template"].format(**{cmd["required_field"]: field_val}))
+            )
+
     def connect(
         self,
         connection_details: Dict[str, Any],
@@ -275,9 +265,11 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
 
             cnx = engine_obj.connect()
 
-            # Snowflake: validate the database exists
-            if db_type == "snowflake":
-                result = cnx.execute(text("SELECT CURRENT_DATABASE()")).fetchone()
+            # Profile-driven post-connect validation
+            profile = DB_PROFILES.get(db_type, {})
+            validation_sql = profile.get("post_connect_validation")
+            if validation_sql:
+                result = cnx.execute(text(validation_sql)).fetchone()
                 if not result or not result[0]:
                     raise DataSourceException(
                         f"Database {connection_details.get('database')} is not valid."
@@ -346,13 +338,8 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
             connection = self.connect(connection_details, engine)
 
         try:
-            if db_type == "snowflake":
-                warehouse = connection_details.get("warehouse")
-                if not warehouse:
-                    raise DataSourceException(
-                        "Please edit the DataSource and add Warehouse details."
-                    )
-                connection.execute(text(f"USE WAREHOUSE {warehouse}"))
+            # Execute profile-driven pre-query commands
+            self._execute_pre_query_commands(connection, connection_details, db_type)
 
             logger.info("Fetching data from %s ...", db_type)
             select_query = CreateStrings().get_fetch_data_string(
@@ -392,18 +379,16 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
         try:
             logger.info("Getting metadata for %s ...", db_type)
 
-            if db_type == "snowflake":
-                warehouse = connection_details.get("warehouse")
-                if not warehouse:
-                    raise DataSourceException(
-                        "Please edit the DataSource and add Warehouse details."
-                    )
-                connection.execute(text(f"USE WAREHOUSE {warehouse}"))
+            # Execute profile-driven pre-query commands
+            self._execute_pre_query_commands(connection, connection_details, db_type)
+
+            profile = DB_PROFILES.get(db_type, {})
+            meta_config = profile.get("metadata", {})
 
             catalog_name = connection_details.get("catalog")
-            if db_type == "databricks" and not catalog_name:
+            if meta_config.get("requires_catalog") and not catalog_name:
                 raise DataSourceException(
-                    "Missing 'catalog' for Databricks. Please add it in the connection details."
+                    f"Missing 'catalog' for {db_type}. Please add it in the connection details."
                 )
 
             metadata = MetaData()
@@ -435,7 +420,7 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
 
             # Retrieve schemas
             try:
-                if db_type == "databricks":
+                if meta_config.get("requires_catalog") and catalog_name:
                     schemas = inspector.get_schema_names(catalog=catalog_name)
                 else:
                     schemas = inspector.get_schema_names()
@@ -471,9 +456,12 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
 
                     # Get table names
                     try:
-                        if db_type == "databricks":
+                        custom_tbl_query = meta_config.get("custom_table_query")
+                        if custom_tbl_query and catalog_name:
                             result = connection.execute(
-                                text(f"SHOW TABLES IN {catalog_name}.{schema_name}")
+                                text(custom_tbl_query.format(
+                                    catalog=catalog_name, schema=schema_name
+                                ))
                             ).fetchall()
                             table_names = [row.tableName for row in result]
                         else:
@@ -489,7 +477,7 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
                             t for t in table_names if t.lower() in selected_tables
                         ]
 
-                    if db_type in ("snowflake", "databricks"):
+                    if meta_config.get("skip_reflect"):
                         for table_name in table_names:
                             schema_info["children"].append(
                                 {
@@ -573,13 +561,8 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
             connection = self.connect(connection_details, engine)
 
         try:
-            if db_type == "snowflake":
-                warehouse = connection_details.get("warehouse")
-                if not warehouse:
-                    raise DataSourceException(
-                        "Please edit the DataSource and add Warehouse details."
-                    )
-                connection.execute(text(f"USE WAREHOUSE {warehouse}"))
+            # Execute profile-driven pre-query commands
+            self._execute_pre_query_commands(connection, connection_details, db_type)
 
             if "." in db_table_name:
                 schema, table_name = db_table_name.split(".")
@@ -675,9 +658,10 @@ class SqlAlchemy(DBConnection):  # pragma: no cover
         if connect_args:
             engine_kwargs["connect_args"] = connect_args
 
-        # DB-type-specific tweaks
-        if db_type == "ms_sql_server":
-            engine_kwargs.setdefault("fast_executemany", True)
+        # Profile-driven engine kwargs (e.g. fast_executemany for MSSQL)
+        profile = DB_PROFILES.get(db_type, {})
+        for k, v in profile.get("engine_kwargs", {}).items():
+            engine_kwargs.setdefault(k, v)
 
         logger.info(
             "Creating engine for %s (pool_size=%s, max_overflow=%s)",

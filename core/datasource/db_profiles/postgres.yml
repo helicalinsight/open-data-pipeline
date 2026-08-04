@@ -1,0 +1,20 @@
+drivername: postgresql+psycopg2
+default_port: 5432
+version_query: SELECT VERSION()
+limit_style: limit
+dms:
+  type_aliases:
+  - postgresql
+  dest_engine_args:
+    executemany_mode: values_plus_batch
+    executemany_batch_page_size: 10000
+    insertmanyvalues_page_size: 10000
+spark:
+  jars:
+  - org.postgresql:postgresql:42.7.1
+  jdbc:
+    driver: org.postgresql.Driver
+    url_template: jdbc:postgresql://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

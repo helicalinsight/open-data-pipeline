@@ -64,7 +64,7 @@ const JobConfig = ({ setCurrent }) => {
     }, {})
   );
   const onDelete = (record) => {
-    const chatId = isDms ? selectedDmsChat.chat_id : selectedChat.chat_id;
+    const chatId = isDms ? selectedDmsChat?.chat_id : selectedChat?.chat_id;
     const payload = {
       chat_id: chatId,
       key: record.key,
@@ -92,7 +92,7 @@ const JobConfig = ({ setCurrent }) => {
       );
       return;
     }
-    const chatId = isDms ? selectedDmsChat.chat_id : selectedChat.chat_id;
+    const chatId = isDms ? selectedDmsChat?.chat_id : selectedChat?.chat_id;
     const payload = isScheduleEditMode
       ? {
           data,
@@ -123,7 +123,7 @@ const JobConfig = ({ setCurrent }) => {
   };
 
   const onEdit = (data) => {
-    const chatId = isDms ? selectedDmsChat.chat_id : selectedChat.chat_id;
+    const chatId = isDms ? selectedDmsChat?.chat_id : selectedChat?.chat_id;
     const payload = isScheduleEditMode
       ? { job_id: jobListDetails.job_id, data }
       : { chat_id: chatId, data };

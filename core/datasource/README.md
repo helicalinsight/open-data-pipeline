@@ -71,6 +71,27 @@ from core.datasource.exceptions import DataSourceException
 raise DataSourceException("Connection failed")
 ```
 
+## Adding a New Datasource
+
+Adding a new SQL datasource typically requires zero backend code changes. Simply follow these configuration steps:
+
+1. **Create a Database Profile**
+   Add a new YAML file in `core/datasource/db_profiles/<driver_name>.yml`. This defines the JDBC driver details for the generic connector.
+   ```yaml
+   name: ExampleDB
+   type: exampledb
+   jdbc_url_template: "jdbc:exampledb://{host}:{port}/{database}"
+   driver_class: "com.example.jdbc.Driver"
+   jar_url: "https://example.com/driver.jar" # URL to download the JAR if missing
+   jar_filename: "exampledb-driver.jar"
+   is_jdbc: true
+   ```
+
+2. **Update UI Configurations**
+   Add the datasource metadata to `opendatapipeline/src/configurations/datasources/datasources.yml`. This determines how the datasource is rendered in the UI (SVG icon, category) and defines the form inputs for connection parameters.
+
+For non-JDBC or highly custom datasources, you may need to implement a custom `DBConnection` subclass and register it in the `db_provider.py` registry.
+
 ## Shared Utilities (`utils.py`)
 
 - `map_columns(df)` — Sanitise DataFrame column names (lowercase + alphanumeric only)

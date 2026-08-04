@@ -1,0 +1,38 @@
+drivername: snowflake
+default_port: null
+version_query: select current_version()
+limit_style: limit
+field_aliases:
+  sfUser: username
+  sfPassword: password
+  sfAccountIdentifier: host
+  sfDatabase: database
+url_format: account_based
+url_query_params:
+  warehouse: warehouse
+  schema: schema
+  role: role
+post_connect_validation: SELECT CURRENT_DATABASE()
+pre_query_commands:
+- template: USE WAREHOUSE {warehouse}
+  required_field: warehouse
+  error_message: Please edit the DataSource and add Warehouse details.
+metadata:
+  skip_reflect: true
+dms:
+  dlt_destination: native
+spark:
+  jars:
+  - net.snowflake:snowflake-jdbc:3.13.30
+  - net.snowflake:spark-snowflake_2.12:2.12.0-spark_3.3
+  jdbc:
+    format: net.snowflake.spark.snowflake
+    url_key: sfUrl
+    url_template: jdbc:snowflake://{account}.snowflakecomputing.com/
+    options_mapping:
+      username: sfUser
+      password: sfPassword
+      database: sfDatabase
+      schema: sfSchema
+      warehouse: sfWarehouse
+      role: sfRole

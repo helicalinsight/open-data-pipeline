@@ -1,0 +1,13 @@
+drivername: db2+ibm_db
+default_port: 50000
+version_query: SELECT SERVICE_LEVEL FROM SYSIBMADM.ENV_INST_INFO
+limit_style: fetch_first_simple
+spark:
+  jars:
+  - com.ibm.db2:jcc:11.5.9.0
+  jdbc:
+    driver: com.ibm.db2.jcc.DB2Driver
+    url_template: jdbc:db2://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

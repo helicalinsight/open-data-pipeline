@@ -1685,7 +1685,7 @@ class SavedConnectionsResource(Resource):
             'type': 'string',
             'required': False,
             'in': 'query',
-            'enum': ['postgres', 'mysql', 'snowflake', 'redshift', 'oracle', 'ms_sql_server', 'cassandra', 'astra', 'couchbase', 's3', 'google_sheets'],
+            'enum': ['postgres', 'mysql', 'snowflake', 'redshift', 'oracle', 'db2', 'ms_sql_server', 'cassandra', 'astra', 'couchbase', 's3', 'google_sheets'],
             'example': 'postgres'
         }
     })

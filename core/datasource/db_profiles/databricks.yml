@@ -1,0 +1,22 @@
+drivername: databricks
+default_port: null
+version_query: SELECT current_catalog()
+limit_style: limit
+field_aliases:
+  access_token: password
+url_format: custom
+metadata:
+  skip_reflect: true
+  requires_catalog: true
+  custom_table_query: SHOW TABLES IN {catalog}.{schema}
+spark:
+  jars:
+  - com.databricks:databricks-jdbc:2.7.3
+  jdbc:
+    driver: com.databricks.client.jdbc.Driver
+    url_template: jdbc:databricks://{host}:443/
+    options_mapping:
+      access_token: PWD
+      http_path: HTTPPath
+    fixed_options:
+      UID: token

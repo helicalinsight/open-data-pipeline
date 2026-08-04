@@ -161,9 +161,14 @@ class ExportPipeline:
     def get_file_object(self, chat_files, parameters):
         if chat_files is None or chat_files == []:
             return {}
+        if parameters is None or parameters == {}:
+            return {}
         for item in chat_files:
+            if item is None:
+                continue
             if item.get("alias") == parameters.get("table_name") or item.get("alias") == parameters.get("file_name") or item.get("source_id") == parameters.get("source_id"):
                 return item
+        return {}
 
     def prepare_schedule_data(
                 self,job_id,user_id,schedule_interval,advanced_scheduling, pipeline, config,
@@ -359,19 +364,22 @@ class PackageUtils:
                 "xlsx": "com.crealytics:spark-excel_2.12:0.13.5",
                 "astra": "com.datastax.spark:spark-cassandra-connector_2.12:3.3.0",
                 "cassandra": "com.datastax.spark:spark-cassandra-connector_2.12:3.3.0",
-                "firebird": "org.firebirdsql.jdbc:jaybird:5.0.4.java11",
-                "mysql": "mysql:mysql-connector-java:8.0.13",
-                "postgres": "org.postgresql:postgresql:42.7.1",
-                "redshift": "com.amazon.redshift:redshift-jdbc42:2.1.0.26",
-                "snowflake": "net.snowflake:snowflake-jdbc:3.13.30,net.snowflake:spark-snowflake_2.12:2.12.0-spark_3.3",
-                "oracle": "com.oracle.database.jdbc:ojdbc8:19.8.0.0",
                 "s3": "org.apache.hadoop:hadoop-aws:3.3.3,com.amazonaws:aws-java-sdk-bundle:1.12.262",
                 "couchbase-spark-connector": "com.couchbase.client:spark-connector_2.12:3.3.6",
-                "databricks-jdbc": "com.databricks:databricks-jdbc:2.7.3",
+                # The remaining relational databases are dynamically loaded from DB_PROFILES
             }
         }
-        if subtype:
+        if type == "datasource" and subtype:
+            # Try to resolve via DB_PROFILES first
+            try:
+                from core.datasource.registry import DB_PROFILES
+                profile = DB_PROFILES.get(subtype)
+                if profile and "spark" in profile and "jars" in profile["spark"]:
+                    return ",".join(profile["spark"]["jars"])
+            except ImportError:
+                pass
             return packages.get(type, {}).get(subtype)
+            
         return packages.get(type)
 
 

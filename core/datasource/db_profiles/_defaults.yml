@@ -1,0 +1,38 @@
+# Shared defaults for all database profiles.
+# Every per-database YAML inherits from these values.
+# Only override keys that differ from standard RDBMS behavior.
+
+# === URL Building ===
+url_format: "standard"           # standard | account_based | service_name | custom
+url_query_params: {}             # connection_detail_key -> query_param_name
+url_query_literals: {}           # literal key=value pairs always added to URL query
+
+# === Field Normalization ===
+field_aliases: {}                # vendor_field -> canonical_field
+
+# === Connection Hooks ===
+post_connect_validation: null    # SQL to run after connect, fail if result is null
+pre_query_commands: []           # list of {template, required_field, error_message}
+
+# === Metadata Behavior ===
+metadata:
+  skip_reflect: false            # use direct listing instead of metadata.reflect()
+  requires_catalog: false        # get_schema_names(catalog=...) needed
+  custom_table_query: null       # SQL template for listing tables
+  schema_less: false             # force schema=None (firebird, sqlite)
+
+# === Engine Kwargs ===
+engine_kwargs: {}                # extra kwargs passed to create_engine()
+
+# === DMS Behavior ===
+dms:
+  type_aliases: []               # alternative names mapped to this db
+  required_fields: null          # null = use defaults; list = override
+  dlt_destination: "sqlalchemy"  # sqlalchemy | native
+  dest_engine_args: {}           # extra engine_args when used as DMS destination
+  force_null_schema: false       # set schema to None for schema-less dbs
+
+# === Spark ===
+spark:
+  jars: []                       # JDBC JAR file names
+  session_config: {}             # extra SparkConf key=value pairs

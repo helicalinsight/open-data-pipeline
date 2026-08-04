@@ -110,14 +110,14 @@ const JobScheduleWrapper = ({ messageApi, openJobModal, setOpenJobModal }) => {
     setDataSource(processHistoryData());
   }, [pipelineHistory?.history, pipelineHistory?.connections]);
   useEffect(() => {
-    if (isDms) {
+    if (isDms && selectedDmsChat?.chat_id) {
       fetchDmsProgressDetails();
     }
   }, [isDms, selectedDmsChat]);
   const fetchDmsProgressDetails = async () => {
     try {
       getProgressDms({
-        chatId: selectedDmsChat.chat_id,
+        chatId: selectedDmsChat?.chat_id,
         onSuccess: (res) => {
           dispatch(setDmsProgessDetailsAction(res.data));
         },

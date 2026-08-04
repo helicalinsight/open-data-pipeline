@@ -1,0 +1,20 @@
+drivername: oracle+cx_oracle
+default_port: 1521
+version_query: SELECT * FROM v$version
+limit_style: fetch_first
+url_format: service_name
+dms:
+  required_fields:
+  - host
+  - port
+  - username
+  - password
+spark:
+  jars:
+  - com.oracle.database.jdbc:ojdbc8:19.8.0.0
+  jdbc:
+    driver: oracle.jdbc.driver.OracleDriver
+    url_template: jdbc:oracle:thin:@{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

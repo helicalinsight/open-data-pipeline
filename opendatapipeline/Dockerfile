@@ -48,6 +48,9 @@ ENV AIRFLOW_PASSWORD=askondata
 ENV AIRFLOW_HOME=/opt/airflow
 ENV OLLAMA_IP=askondata_ollama
 RUN apt-get -qq update && apt-get -qq install -y curl
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir --only-binary=ibm_db -r requirements.txt
 COPY entrypoint.sh entrypoint.sh
 ENTRYPOINT ["/bin/bash","/entrypoint.sh"]
 EXPOSE 3001

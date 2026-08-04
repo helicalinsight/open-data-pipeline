@@ -1,0 +1,15 @@
+drivername: mysql+mysqlconnector
+default_port: 3306
+version_query: SELECT VERSION()
+limit_style: limit
+field_aliases:
+  user: username
+spark:
+  jars:
+  - mysql:mysql-connector-java:8.0.13
+  jdbc:
+    driver: com.mysql.cj.jdbc.Driver
+    url_template: jdbc:mysql://{host}:{port}/{database}
+    options_mapping:
+      username: user
+      password: password

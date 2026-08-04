@@ -16,7 +16,7 @@ const Documentation = () => {
         <ul className="documentation-list">
           <li>
             <Tooltip
-              title="Open AOD API Documentation"
+              title="Open ODP API Documentation"
               placement="right"
               overlayClassName="custom-tooltip"
               data-testid="tooltip"
@@ -32,7 +32,7 @@ const Documentation = () => {
                   data-testid="link-icon"
                   className="documentation-link-icon"
                 />
-                AOD API Documentation
+                ODP API Documentation
               </Link>
             </Tooltip>
           </li>

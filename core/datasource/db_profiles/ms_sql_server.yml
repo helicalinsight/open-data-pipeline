@@ -1,0 +1,26 @@
+drivername: mssql+pyodbc
+driver_name: ODBC Driver 18 for SQL Server
+default_port: 1433
+version_query: SELECT @@VERSION;
+limit_style: top
+url_query_params:
+  driver: driver_name
+url_query_literals:
+  TrustServerCertificate: 'yes'
+engine_kwargs:
+  fast_executemany: true
+dms:
+  type_aliases:
+  - mssql
+  - sqlserver
+  dest_engine_args:
+    fast_executemany: true
+spark:
+  jars:
+  - com.microsoft.sqlserver:mssql-jdbc:9.2.1.jre11
+  jdbc:
+    driver: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url_template: jdbc:sqlserver://{host}:{port};databaseName={database}
+    options_mapping:
+      username: user
+      password: password

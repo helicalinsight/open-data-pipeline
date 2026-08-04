@@ -114,7 +114,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               <div>
                 {isDmsRouteVar
                   ? "Data. Load data from variety of sources to your choice of destination"
-                  : "Advance your data transformations with our NLP-powered ETL tool."}
+                  : "Open your data to effortless AI-powered transformation."}
               </div>
             </ADSpace>
             <ADSpace
@@ -126,7 +126,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               <div>
                 {isDmsRouteVar
                   ? "Migration. Choose migration modes whether you want to replace data,merge data or execute custom commands."
-                  : "Operate with natural language commands"}
+                  : "Data pipelines made simple with AI assistance."}
               </div>
             </ADSpace>
             <ADSpace
@@ -138,7 +138,7 @@ function DefaultJobView({ setShowDefaultPage }) {
               <div>
                 {isDmsRouteVar
                   ? "Service. Manage multiple schedules to migrate your data."
-                  : "Drive efficiency in your data processing tasks."}
+                  : "Pipelines you can run, schedule, and trust."}
               </div>
             </ADSpace>
           </ADSpace>
